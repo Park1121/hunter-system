@@ -1494,6 +1494,57 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
 
 .cbf.bolt.pl{left:34%;top:46%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 0,#bfe3ff 30%,#4a8bff 55%,#4a8bff00 72%);box-shadow:0 0 26px 10px #4a8bffaa;animation:cbbolt .4s ease-in forwards}
 @keyframes cbbolt{0%{transform:translateX(0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translateX(42vw) scale(1.3);opacity:.15}}
+
+#auth{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow-y:auto;color:var(--fg);font-family:var(--f-b)}
+#auth .au-bg{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 0%,#18307a 0%,#0a1030 45%,#04060f 100%);z-index:-1}
+#auth .au-bg::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(90,210,255,.035) 0 1px,transparent 1px 4px);pointer-events:none}
+#auth .au-bg::after{content:"";position:absolute;left:50%;top:18%;width:420px;height:420px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(90,140,255,.28),transparent 65%);filter:blur(8px)}
+.au-card{position:relative;width:100%;max-width:400px;padding:22px 22px 24px;border-radius:22px;background:linear-gradient(180deg,rgba(22,30,70,.82),rgba(10,14,36,.9));border:1px solid rgba(130,170,255,.22);box-shadow:0 0 0 1px rgba(90,210,255,.06) inset,0 30px 80px -20px rgba(0,0,0,.8),0 0 60px -20px rgba(90,140,255,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#auth.au-hi .au-card{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:0}
+.au-top{min-height:8px}
+.au-back{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-6px 0 6px -8px;border-radius:12px;border:0;background:transparent;color:var(--fg);cursor:pointer}
+.au-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.au-back:active{background:rgba(255,255,255,.06)}
+.au-hero{text-align:center;margin:8vh 0 9vh}
+.au-logo{width:84px;height:84px;border-radius:22px;box-shadow:0 0 0 1px rgba(130,170,255,.3),0 0 40px rgba(90,140,255,.5);margin-bottom:18px}
+.au-sys{font-size:12px;letter-spacing:.32em;color:var(--glow);opacity:.85;margin-bottom:6px}
+.au-brand{font-family:var(--f-d);font-weight:800;font-size:46px;line-height:.95;letter-spacing:.04em;margin:0;text-shadow:0 0 24px rgba(90,170,255,.55)}
+.au-brand span{display:block;font-size:24px;letter-spacing:.5em;margin-top:6px;padding-left:.5em;background:linear-gradient(90deg,#7fd8ff,#a98bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.au-tag{margin:14px 0 0;color:var(--dim);font-size:15px}
+.au-acts{display:flex;flex-direction:column;gap:12px}
+.au-btn{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:15px;font-family:var(--f-d);font-weight:700;font-size:19px;letter-spacing:.06em;cursor:pointer;transition:transform .12s ease,box-shadow .2s ease,background .2s ease,opacity .2s;-webkit-tap-highlight-color:transparent}
+.au-btn:active{transform:scale(.98)}
+.au-btn:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.au-pri{border:0;color:#fff;background:linear-gradient(180deg,#4f86ff 0%,#3a5ff0 55%,#5b3fe0 100%);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 10px 28px -8px rgba(70,110,255,.75),0 0 0 1px rgba(140,180,255,.35)}
+.au-pri:hover{box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 14px 34px -8px rgba(90,130,255,.9),0 0 0 1px rgba(160,200,255,.5)}
+.au-pri::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;background-position:120% 0;transition:background-position .7s ease}
+.au-pri:hover::after{background-position:-20% 0}
+.au-pri:disabled{opacity:.75;cursor:default}
+.au-pri.busy{color:transparent}
+.au-pri.busy::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:auspin .8s linear infinite}
+@keyframes auspin{to{transform:rotate(360deg)}}
+.au-sec{color:var(--fg);background:rgba(255,255,255,.04);border:1px solid rgba(150,180,255,.32);box-shadow:0 0 0 1px rgba(90,210,255,.05) inset}
+.au-sec:hover{background:rgba(130,170,255,.1);border-color:rgba(170,200,255,.5)}
+.au-fine{margin:18px 0 0;text-align:center;color:var(--dim);font-size:13px;line-height:1.45}
+.au-h{font-family:var(--f-d);font-size:30px;font-weight:800;letter-spacing:.02em;margin:0 0 4px}
+.au-sub{margin:0 0 20px;color:var(--dim);font-size:15px;line-height:1.45}
+.au-f{display:block;margin-bottom:14px}
+.au-f>span{display:block;font-size:13px;font-weight:600;color:#b6c3ea;margin-bottom:6px;letter-spacing:.02em}
+.au-in{position:relative}
+.au-in input{width:100%;height:52px;box-sizing:border-box;border-radius:13px;border:1px solid rgba(140,170,255,.22);background:rgba(4,8,24,.65);color:var(--fg);font-size:16px;padding:0 16px;transition:border-color .2s,box-shadow .2s;font-family:var(--f-b)}
+.au-in input::placeholder{color:#5d6890}
+.au-in input:focus{outline:none;border-color:#5a9bff;box-shadow:0 0 0 4px rgba(90,155,255,.18)}
+.au-in input[type=password],.au-in input#authPw,.au-in input#authPw2{padding-right:50px}
+.au-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#8d99c2;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.au-eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.au-eye:active{background:rgba(255,255,255,.06)}
+.au-link{border:0;background:none;padding:4px 0;color:#7fc4ff;font-weight:600;font-size:14px;cursor:pointer;font-family:var(--f-b)}
+.au-link:hover{text-decoration:underline}
+.au-right{display:block;margin:-4px 0 0 auto}
+.au-msg{min-height:20px;margin:10px 0 12px;font-size:14px;color:#ff8a98;line-height:1.4}
+.au-msg.ok{color:var(--ok)}
+.au-switch{margin:18px 0 0;text-align:center;color:var(--dim);font-size:14px}
+@media (prefers-reduced-motion:reduce){.au-btn,.au-pri::after{transition:none}.au-pri.busy::before{animation-duration:2s}}
 </style>
 </head>
 <body>
@@ -1659,7 +1710,7 @@ const CLS_K={'Krieger':'krieger','Dauerläufer':'dauerlaeufer','Schattenläufer'
 const gico=(f,sz)=>'<img class="gi" alt="" loading="lazy" src="img/'+f+'.webp"'+(sz?' style="--gs:'+sz+'px"':'')+' onerror="this.remove()">';
 const clsIco=(n,sz)=>CLS_K[n]?gico('class-'+CLS_K[n],sz):'';
 /* ---------- v23j: Verborgene Ränge S+ und S★ ---------- */
-const APP_V='v66';
+const APP_V='v67';
 const SPR=[{r:'S+',n:Tx("Herrscher"),d:100,c:'#ffd36b'},{r:'S★',n:Tx("Monster"),d:365,c:'#ff7ad9'}];
 const SP_TXT=[Tx("Hundert Tage ohne eine Lücke. Wenige erreichen die Schwelle, noch weniger treten hindurch. Das System erkennt dich als Herrscher an."),Tx("Ein ganzes Jahr, Tag für Tag. Das System kennt keinen Höheren. Du bist das Monster.")];
 const SEAL_C=['#d98c4a','#cfd8ff','#ffd36b','#7be7ff'];
@@ -7140,38 +7191,74 @@ function authErr(e){
   if(/invalid/i.test(m)&&/email/i.test(m))return Tx("Diese E-Mail-Adresse wird nicht akzeptiert.");
   return m.slice(0,160);
 }
+let auScr='hi';
 function authDialog(){
-  return new Promise(res=>{
-    authResolve=res;
-    modal({title:Tx("Anmeldung"),nobtn:true,body:Tx("<p class=\"dim\">Melde dich an, damit du deinen Charakter auf jedem Gerät wiederfindest.</p><label class=\"f\" style=\"text-align:left\">E-Mail<input type=\"text\" id=\"authMail\" autocomplete=\"email\" inputmode=\"email\" autocapitalize=\"off\"></label><label class=\"f\" style=\"text-align:left\">Passwort (mindestens 6 Zeichen)<input type=\"password\" id=\"authPw\" autocomplete=\"current-password\"></label><p id=\"authMsg\" style=\"color:var(--warn);min-height:20px\"></p><div class=\"btnrow\" style=\"flex-wrap:wrap;margin-top:4px\"><button class=\"btn\" data-act=\"auth-login\">Anmelden</button><button class=\"btn ok\" data-act=\"auth-signup\">Neues Konto</button></div><div class=\"btnrow\" style=\"flex-wrap:wrap;margin-top:6px\"><button class=\"btn ghost sm\" data-act=\"auth-guest\">Als Gast spielen</button><button class=\"btn ghost sm\" data-act=\"auth-local\">Nur lokal spielen</button></div><div class=\"btnrow\" style=\"margin-top:6px\"><button class=\"btn ghost sm\" data-act=\"auth-reset\">Passwort vergessen?</button></div><p class=\"dim\" style=\"font-size:12px\">Gäste können später im Status-Fenster ein Konto anlegen und behalten dabei ihren Charakter. Lokal ohne Konto gibt es keine Arena-Liste.</p>")});
-  });
+  return new Promise(res=>{authResolve=res;auScr='hi';auShow()});
 }
-function authDone(v){const f=authResolve;authResolve=null;nextModal();render();if(f)f(v)}
+function auEye(id){return '<button type="button" class="au-eye" data-act="au-eye" data-id="'+id+'" aria-label="'+Tx("Passwort anzeigen")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'}
+function auField(id,lb,type,ac,ph){return '<label class="au-f"><span>'+lb+'</span><div class="au-in"><input id="'+id+'" type="'+type+'" autocomplete="'+ac+'"'+(type==='text'?' inputmode="email" autocapitalize="off" spellcheck="false"':'')+' placeholder="'+ph+'">'+(type==='password'?auEye(id):'')+'</div></label>'}
+function auShow(){
+  let el=document.getElementById('auth');
+  if(!el){el=document.createElement('div');el.id='auth';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=el.querySelector('.au-pri');if(b){e.preventDefault();b.click()}}})}
+  const mail=(document.getElementById('authMail')||{}).value||'';
+  const head='<div class="au-top">'+(auScr!=='hi'?'<button type="button" class="au-back" data-act="au-go" data-id="'+(auScr==='reset'?'login':'hi')+'" aria-label="'+Tx("Zurück")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'')+'</div>';
+  let b='';
+  if(auScr==='hi'){
+    b='<div class="au-hero"><img class="au-logo" src="apple-touch-icon.png" alt="" onerror="this.remove()"><div class="au-sys">'+Tx("[ System ]")+'</div><h1 class="au-brand">STEP UP<span>SOLO</span></h1><p class="au-tag">'+Tx("Das System für deine täglichen Quests.")+'</p></div>'
+     +'<div class="au-acts"><button type="button" class="au-btn au-pri" data-act="au-go" data-id="login">'+Tx("Anmelden")+'</button><button type="button" class="au-btn au-sec" data-act="au-go" data-id="signup">'+Tx("Neues Konto erstellen")+'</button></div>'
+     +'<p class="au-fine">'+Tx("Mit einem Konto findest du deinen Charakter auf jedem Gerät wieder.")+'</p>';
+  }else if(auScr==='login'){
+    b='<h2 class="au-h">'+Tx("Willkommen zurück")+'</h2><p class="au-sub">'+Tx("Melde dich mit deinem Konto an.")+'</p>'
+     +auField('authMail',Tx("E-Mail"),'text','email','name@beispiel.ch')+auField('authPw',Tx("Passwort"),'password','current-password','••••••')
+     +'<button type="button" class="au-link au-right" data-act="au-go" data-id="reset">'+Tx("Passwort vergessen?")+'</button>'
+     +'<p id="authMsg" class="au-msg" role="alert"></p><button type="button" class="au-btn au-pri" data-act="auth-login">'+Tx("Anmelden")+'</button>'
+     +'<p class="au-switch">'+Tx("Noch kein Konto?")+' <button type="button" class="au-link" data-act="au-go" data-id="signup">'+Tx("Neues Konto erstellen")+'</button></p>';
+  }else if(auScr==='signup'){
+    b='<h2 class="au-h">'+Tx("Neues Konto")+'</h2><p class="au-sub">'+Tx("Erstelle dein Konto und starte deine Reise als Jäger.")+'</p>'
+     +auField('authMail',Tx("E-Mail"),'text','email','name@beispiel.ch')+auField('authPw',Tx("Passwort"),'password','new-password',Tx("mindestens 6 Zeichen"))+auField('authPw2',Tx("Passwort wiederholen"),'password','new-password','••••••')
+     +'<p id="authMsg" class="au-msg" role="alert"></p><button type="button" class="au-btn au-pri" data-act="auth-signup">'+Tx("Konto erstellen")+'</button>'
+     +'<p class="au-switch">'+Tx("Schon ein Konto?")+' <button type="button" class="au-link" data-act="au-go" data-id="login">'+Tx("Anmelden")+'</button></p>';
+  }else{
+    b='<h2 class="au-h">'+Tx("Passwort zurücksetzen")+'</h2><p class="au-sub">'+Tx("Gib deine E-Mail ein. Wir schicken dir einen Link für ein neues Passwort.")+'</p>'
+     +auField('authMail',Tx("E-Mail"),'text','email','name@beispiel.ch')
+     +'<p id="authMsg" class="au-msg" role="alert"></p><button type="button" class="au-btn au-pri" data-act="auth-reset">'+Tx("Link senden")+'</button>';
+  }
+  el.className='au-'+auScr;
+  el.innerHTML='<div class="au-bg" aria-hidden="true"></div><div class="au-card">'+head+b+'</div>';
+  const m=document.getElementById('authMail');if(m&&mail)m.value=mail;
+  const f=el.querySelector('input');if(f&&auScr!=='hi')setTimeout(()=>{try{f.focus()}catch(e){}},60);
+}
+function auGo(id){auScr=id;auShow()}
+function auEyeTg(id){const i=document.getElementById(id);if(i)i.type=i.type==='password'?'text':'password'}
+function authDone(v){const f=authResolve;authResolve=null;const a=document.getElementById('auth');if(a)a.remove();render();if(f)f(v)}
 async function authAct(kind){
-  const msg=t=>{const e=document.getElementById('authMsg');if(e)e.textContent=t};
+  const msg=t=>{const e=document.getElementById('authMsg');if(e){e.textContent=t;e.classList.toggle('ok',/Link|Mail gesendet|sent|보냈|전송/.test(t))}};
+  const pri=document.querySelector('#auth .au-pri'),busy=v=>{if(pri){pri.disabled=v;pri.classList.toggle('busy',v)}};
   try{
     if(kind==='local'){authDone(null);return}
     if(kind==='guest'){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;authDone({session:r.data.session,replaceLocal:false});return}
     const email=((document.getElementById('authMail')||{}).value||'').trim(),password=(document.getElementById('authPw')||{}).value||'';
     if(!/^\S+@\S+\.\S+$/.test(email)){msg(Tx("Bitte eine gültige E-Mail eintragen."));return}
     if(kind==='reset'){
-      msg(Tx("Einen Moment ..."));
+      msg('');busy(true);
       const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:webBase()});
-      if(r.error)throw r.error;
+      busy(false);if(r.error)throw r.error;
       msg(Tx("Wir haben dir einen Link geschickt. Öffne ihn auf diesem Gerät, dann kannst du ein neues Passwort wählen."));
       return;
     }
     if(password.length<6){msg(Tx("Das Passwort braucht mindestens 6 Zeichen."));return}
-    msg(Tx("Einen Moment ..."));
+    if(kind==='signup'&&password!==((document.getElementById('authPw2')||{}).value||'')){msg(Tx("Die Passwörter stimmen nicht überein."));return}
+    msg('');busy(true);
     if(kind==='login'){
-      const r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error;
+      const r=await sb.auth.signInWithPassword({email,password});busy(false);if(r.error)throw r.error;
       authDone({session:r.data.session,replaceLocal:true});
     }else{
-      const r=await sb.auth.signUp({email,password});if(r.error)throw r.error;
+      const r=await sb.auth.signUp({email,password});busy(false);if(r.error)throw r.error;
       if(r.data&&r.data.session)authDone({session:r.data.session,replaceLocal:false});
       else msg(Tx("Bestätigungs-Mail gesendet. Bestätige sie und melde dich dann an."));
     }
-  }catch(e){msg(authErr(e))}
+  }catch(e){busy(false);msg(authErr(e))}
 }
 async function upgradeAccount(){
   const email=((document.getElementById('accMail')||{}).value||'').trim(),password=(document.getElementById('accPw')||{}).value||'';
@@ -8145,8 +8232,8 @@ document.addEventListener('click',e=>{
     case 'duel':{const pe=peers.find(x=>x.id===id);if(pe)dlPick(cleanCard(pe),id);return}
     case 'auth-login':authAct('login');return;
     case 'auth-signup':authAct('signup');return;
-    case 'auth-guest':authAct('guest');return;
-    case 'auth-local':authAct('local');return;
+    case 'au-go':auGo(id);return;
+    case 'au-eye':auEyeTg(id);return;
     case 'auth-reset':authAct('reset');return;
     case 'pw-change':pwModal();return;
     case 'pw-save':pwSave();return;
