@@ -1823,6 +1823,19 @@ h2.gl-fh{margin:0 0 4px}
 .dggo:disabled{opacity:.45;box-shadow:none}
 .dggo:active{transform:scale(.98)}
 .dgsub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+
+.ailock{padding:12px;border-radius:14px;background:#160b38;border:1px solid #9b6bff55;margin-bottom:8px}
+.ailock b{display:block;font-family:var(--f-d);font-size:17px;letter-spacing:.03em}
+.ailock span{display:block;font-size:13px;color:var(--dim);margin:4px 0 10px;line-height:1.4}
+.ailock .acts{display:flex;gap:8px;flex-wrap:wrap}
+.shdk{display:inline-flex;align-items:center;font-size:12px;color:var(--dim);padding:0 6px}
+.skr{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #ffffff12}
+.skr img{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid #6aa0ff55;flex:none}
+.skr .nm{flex:1;display:flex;flex-direction:column;font-family:var(--f-d);font-size:17px;letter-spacing:.02em}
+.skr .nm small{font-family:var(--f-b,inherit);font-size:12.5px;color:var(--dim);letter-spacing:0;margin-top:2px}
+.skr .sken{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#2c66ff;color:#fff;font-weight:700;font-size:13px;flex:none}
+.skr.lock{opacity:.5}
+.skr.lock img{filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -1988,7 +2001,7 @@ const CLS_K={'Krieger':'krieger','Dauerläufer':'dauerlaeufer','Schattenläufer'
 const gico=(f,sz)=>'<img class="gi" alt="" loading="lazy" src="img/'+f+'.webp"'+(sz?' style="--gs:'+sz+'px"':'')+' onerror="this.remove()">';
 const clsIco=(n,sz)=>CLS_K[n]?gico('class-'+CLS_K[n],sz):'';
 /* ---------- v23j: Verborgene Ränge S+ und S★ ---------- */
-const APP_V='v70';
+const APP_V='v71';
 const SPR=[{r:'S+',n:Tx("Herrscher"),d:100,c:'#ffd36b'},{r:'S★',n:Tx("Monster"),d:365,c:'#ff7ad9'}];
 const SP_TXT=[Tx("Hundert Tage ohne eine Lücke. Wenige erreichen die Schwelle, noch weniger treten hindurch. Das System erkennt dich als Herrscher an."),Tx("Ein ganzes Jahr, Tag für Tag. Das System kennt keinen Höheren. Du bist das Monster.")];
 const SEAL_C=['#d98c4a','#cfd8ff','#ffd36b','#7be7ff'];
@@ -2704,6 +2717,7 @@ function ownHint(){
 const AI_URL='';
 const AI_LIM=30,AI_KEEP=80;
 function aiOn(){return BETA||!!(S.prem&&S.prem.ai&&premOn())}
+function aiChat(){return !!(S.prem&&S.prem.ai&&premOn())||(BETA&&!!S.aiTest)}
 function aiSt(){if(!S.ai||typeof S.ai!=='object')S.ai={m:[],d:'',n:0,u:0,px:{},pro:1};if(!Array.isArray(S.ai.m))S.ai.m=[];if(!S.ai.px)S.ai.px={};return S.ai}
 function aiLeft(){const a=aiSt();return a.d===dayKey()?Math.max(0,AI_LIM-a.n):AI_LIM}
 function aiWho(){const c=COACH[S.coach];return c?{id:S.coach,n:c.n,img:coachImg(S.coach,'neutral',1)}:{id:'',n:Tx("Dein Trainer"),img:''}}
@@ -2785,7 +2799,7 @@ function aiDo(mid,i){
   if(x.type==='report'){repOpen(x.mk);return}
   if(x.type==='plan'){
     if(!premOn()){modal({kind:'vio',title:Tx("Premium"),body:usePaywall()?paywallBody('train'):premModalBody('train'),nobtn:true});return}
-    S.tp=genPlan(tpDefaults());S.tpHide=false;tpd=null;tpDay=wdToday();try{syncTraining()}catch(e){}x.done=1;save();toast(Tx("Plan erstellt"));render();aiRender();
+    S.tp=genPlan(tpDefaults());S.tpHide=false;tpd=null;tpDay=tpIdxOf(dayKey());try{syncTraining()}catch(e){}x.done=1;save();toast(Tx("Plan erstellt"));render();aiRender();
   }
 }
 function aiActHtml(m){
@@ -2812,11 +2826,11 @@ function aiRender(){
       '<button class="btn vio" data-act="prem-open" data-id="ai">'+Tx("Freischalten")+'</button></div>';
   }else{
     const ms=a.m.filter(m=>!m.lk);
-    body=(ms.length?'':'<div class="aiempty"><p>'+Tx("Frag mich etwas zu Training, Quests, Essen oder Motivation.")+'</p><p class="dim" style="font-size:12px">'+Tx("Empfehlungen sind allgemein und ersetzen keine ärztliche Beratung.")+'</p></div>')+
+    body=(ms.length?'':'<div class="aiempty"><p>'+(aiChat()?Tx("Frag mich etwas zu Training, Quests, Essen oder Motivation."):Tx("Hier meldet sich dein Trainer nach dem Training, bei neuen Rekorden und wenn du länger Pause machst."))+'</p><p class="dim" style="font-size:12px">'+Tx("Empfehlungen sind allgemein und ersetzen keine ärztliche Beratung.")+'</p></div>')+
       ms.map(m=>'<div class="aimsg '+m.r+(m.pro?' pro':'')+'"><span>'+esc(m.t)+'</span>'+(m.r==='a'?aiActHtml(m):'')+(m.qr&&!m.qd?'<div class="aiqr">'+(AI_QR[m.qr]||[]).map((x,i)=>'<button class="chip" data-act="ai-qr" data-id="'+m.id+'" data-i="'+i+'">'+x[1]+'</button>').join('')+'</div>':'')+'</div>').join('')+(aiBusy?'<div class="aimsg a typing"><span><i></i><i></i><i></i></span></div>':'');
   }
   const chips=on&&!aiBusy?'<div class="aichips">'+AI_CHIPS().map(c=>'<button class="chip" data-act="ai-chip">'+c+'</button>').join('')+'</div>':'';
-  const foot=on?'<div class="aif">'+chips+'<div class="aiin"><textarea id="ai-in" rows="1" maxlength="500" placeholder="'+Tx("Schreib deinem Trainer")+'" aria-label="'+Tx("Nachricht")+'"></textarea><button class="btn ok" data-act="ai-send"'+(aiBusy?' disabled':'')+'>'+Tx("Senden")+'</button></div><label class="aipro"><input type="checkbox" id="ai-pro"'+(a.pro!==0?' checked':'')+'> '+Tx("Trainer darf mir von sich aus schreiben")+'</label></div>':'';
+  const foot=on&&!aiChat()?'<div class="aif"><div class="ailock"><b>'+Tx("Antworten nur mit Premium + KI-Trainer")+'</b><span>'+Tx("Dein Trainer schreibt dir von sich aus. Fragen stellen und Antworten bekommen kannst du mit dem KI-Trainer.")+'</span><div class="acts"><button class="btn vio" data-act="prem-open">'+Tx("KI-Trainer ansehen")+'</button>'+(BETA?'<button class="btn ghost" data-act="ai-test">'+Tx("Für den Test freischalten")+'</button>':'')+'</div></div><label class="aipro"><input type="checkbox" id="ai-pro"'+(a.pro!==0?' checked':'')+'> '+Tx("Trainer darf mir von sich aus schreiben")+'</label></div>':on?'<div class="aif">'+chips+'<div class="aiin"><textarea id="ai-in" rows="1" maxlength="500" placeholder="'+Tx("Schreib deinem Trainer")+'" aria-label="'+Tx("Nachricht")+'"></textarea><button class="btn ok" data-act="ai-send"'+(aiBusy?' disabled':'')+'>'+Tx("Senden")+'</button></div><label class="aipro"><input type="checkbox" id="ai-pro"'+(a.pro!==0?' checked':'')+'> '+Tx("Trainer darf mir von sich aus schreiben")+'</label></div>':'';
   const keep=document.getElementById('ai-in'),val=keep?keep.value:'';
   el.innerHTML=head+'<div class="aib" id="ai-b">'+body+'</div>'+foot;
   const ti=document.getElementById('ai-in');if(ti&&val)ti.value=val;
@@ -2967,16 +2981,25 @@ const CB_T={
  ausdauer:{n:Tx("Zweiter Atem"),c:1,t:'skl',h:6,ex:1,img:'ausdauer'},
  rage:{n:Tx("Kampfschrei"),c:1,t:'skl',st:2,ex:1,img:'kraft'},
  slash:{n:Tx("Wirbelklinge"),c:1,t:'atk',d:7,dr:1,img:'beweglichkeit'},
- sum:{n:Tx("Erhebe dich!"),c:2,t:'sum',ex:1,img:'geist'}
+ sum:{n:Tx("Erhebe dich!"),c:2,t:'sum',ex:1,img:'geist'},
+ steal:{n:Tx("Langfinger"),c:1,t:'atk',d:4,gs:1,img:'beweglichkeit'},
+ sk_heavy:{n:Tx("Heftiger Schlag"),c:2,t:'atk',d:13,img:'kraft',art:'img/skill-heavy.webp'},
+ sk_step:{n:Tx("Blitzschritt"),c:1,t:'atk',d:5,dg:1,img:'beweglichkeit',art:'img/skill-step.webp'},
+ sk_heal:{n:Tx("Heilung"),c:2,t:'skl',hpp:30,ex:1,img:'ausdauer',art:'img/skill-heal.webp'},
+ sk_blade:{n:Tx("Schattenklinge"),c:3,t:'atk',d:22,img:'geist',art:'img/skill-blade.webp'},
+ sk_aura:{n:Tx("Königliche Aura"),c:3,t:'atk',d:12,stn:1,ex:1,img:'disziplin',art:'img/skill-aura.webp'}
 };
-const CB_POOL=['kraft','beweglichkeit','geist','disziplin','ausdauer','rage','slash','power'];
+const CB_POOL=['kraft','beweglichkeit','geist','disziplin','ausdauer','rage','slash','power','steal'];
 let CBX=null,cbAnim=0,CBF=[],cbSel=null,cbHov=null,dkOpen=false,dkF='all';
 const CB_DF=[{n:Tx("Normal"),hp:1.2,atk:1.15,rw:1},{n:Tx("Schwer"),hp:1.55,atk:1.4,rw:1.5},{n:Tx("Albtraum"),hp:2,atk:1.75,rw:2.2}];
 const DECK_MIN=10,DECK_MAX=20,DECK_SUM=2;
-function cbBase(){if(!Array.isArray(S.cards)||!S.cards.length){S.cards=[];for(let i=0;i<5;i++)S.cards.push({id:'b'+i,k:'hit',r:0});for(let i=0;i<4;i++)S.cards.push({id:'b'+(5+i),k:'def',r:0});S.cards.push({id:'b9',k:'power',r:0})}return S.cards}
+function cbBase(){if(!Array.isArray(S.cards)||!S.cards.length){S.cards=[];for(let i=0;i<5;i++)S.cards.push({id:'b'+i,k:'hit',r:0});for(let i=0;i<4;i++)S.cards.push({id:'b'+(5+i),k:'def',r:0});S.cards.push({id:'b9',k:'power',r:0})}
+  if(!S.cdv){const a=S.cards.find(c=>c.id==='b4'),b=S.cards.find(c=>c.id==='b8');if(a&&a.k==='hit')a.k='slash';if(b&&b.k==='def')b.k='rage';if(!S.cards.some(c=>c.id==='b10'))S.cards.push({id:'b10',k:'steal',r:0});S.cdv=1}
+  return S.cards}
 function cbColl(){
   const L=cbBase().map(c=>Object.assign({g:c.boss?'boss':'base'},c));
-  (S.shadows||[]).forEach(sh=>{if(!CB_T[sh.t])return;const r=Math.min(5,sh.r||0),src=cbShSrc(sh);L.push({id:'s:'+sh.id,k:sh.t,r,src,nm:sh.name,g:'sh'});if(r>=3)L.push({id:'m:'+sh.id,k:'sum',sk:sh.t,r,src,nm:sh.name,g:'sh'})});
+  {const busy=new Set((S.exp||[]).map(e=>e.id));(S.shadows||[]).forEach(sh=>{if(!CB_T[sh.t]||busy.has(sh.id))return;const r=Math.min(5,sh.r||0),src=cbShSrc(sh);L.push({id:'s:'+sh.id,k:sh.t,r,src,nm:sh.name,g:'sh'});if(r>=3)L.push({id:'m:'+sh.id,k:'sum',sk:sh.t,r,src,nm:sh.name,g:'sh'})})}
+  SKILLS.forEach(k=>{if(S.level>=k.lv&&CB_T['sk_'+k.id])L.push({id:'k:'+k.id,k:'sk_'+k.id,r:2,g:'skill'})});
   return L;
 }
 function cbDeckIds(){
@@ -3007,7 +3030,7 @@ function cbPlayer(){const st=S.stats||{};return {max:40+Math.round((st.vit||10)*
 function cbCard(k,r,src,nm){const c={id:uid(),k,r:r||0};if(src)c.src=src;if(nm)c.nm=nm;return c}
 function cbShSrc(sh){const sp=sh.sp?spOf(sh.sp):null;return sp?'img/sp-'+sp.id+'.webp':'img/sh-'+sh.t+'.webp'}
 function cbRoll(lvl){const W=[[62,28,9,1,0],[40,35,20,5,0],[15,30,35,15,5],[5,20,35,25,15]][lvl||0],x=Math.random()*100;let a=0;for(let i=0;i<W.length;i++){a+=W[i];if(x<a)return i}return 0}
-function cbVal(c,f){const T=CB_T[c.k],v=T[f]||0;if(!v)return 0;return f==='x'||f==='ex'||f==='dr'?v:v+(c.r||0)*(f==='d'?2:f==='b'?2:f==='p'?1:f==='h'?2:f==='st'?0:0)}
+function cbVal(c,f){const T=CB_T[c.k],v=T[f]||0;if(!v)return 0;return f==='x'||f==='ex'||f==='dr'||f==='hpp'||f==='dg'||f==='stn'?v:f==='gs'?6+3*(c.r||0):v+(c.r||0)*(f==='d'?2:f==='b'?2:f==='p'?1:f==='h'?2:f==='st'?0:0)}
 function cbDeck(){
   const C=cbColl(),M={};C.forEach(c=>M[c.id]=c);
   return cbDeckIds().map(id=>{const c=M[id],o=cbCard(c.k,c.r,c.src,c.nm);if(c.sk)o.sk=c.sk;return o});
@@ -3071,6 +3094,10 @@ function cbPlay(id,tries){
   const h=cbVal(c,'h');if(h){const mx=cbPlayer().max;R.hp=Math.min(mx,R.hp+h);cbFx('heal','+'+h,'pl')}
   if(T.st){R.str+=T.st;cbFx('buff','+'+T.st,'pl')}
   if(T.dr)cbDrawN(T.dr);
+  if(T.dg){R.dodge=1;cbFx('buff',Tx("Ausweichen bereit"),'pl')}
+  if(T.hpp){const mx=cbPlayer().max,hh=Math.round(mx*T.hpp/100);R.hp=Math.min(mx,R.hp+hh);cbFx('heal','+'+hh,'pl')}
+  if(T.stn){R.e.stun=1;setTimeout(()=>cbFx('buff',Tx("Betäubt"),'en'),300)}
+  if(T.gs){const g=cbVal(c,'gs')+Math.floor(Math.random()*7);R.g+=g;setTimeout(()=>cbFx('buff','+'+g+' G','pl'),260)}
   (T.ex?R.exh:R.disc).push(c);
   save();cbRender();
   cbAnim=1;setTimeout(()=>{cbAnim=0;cbCheck()},((T.x||1)*260)+200);
@@ -3099,13 +3126,14 @@ function cbEnd(){
   cbSumAct(0,()=>setTimeout(()=>{
     if(e.pois>0){e.hp=Math.max(0,e.hp-e.pois);cbFx('poison','-'+e.pois,'en');e.pois--;if(e.hp<=0){cbAnim=0;cbCheck();return}}
     e.blk=0;
+    if(e.stun){e.stun=0;cbFx('buff',Tx("Betäubt"),'en');setTimeout(cbAfter,350);return}
     const it=e.int;
     if(it.t==='atk'||it.t==='big'){
       cbAnimOn('#cb-en','elunge');
       setTimeout(()=>{
         const tg=it.tg&&R.sum?R.sum.find(m=>m.id===it.tg):null;
         if(tg){const d=it.v+e.str;tg.hp=Math.max(0,tg.hp-d);if(tg.hp<=0)R.sum=R.sum.filter(m=>m!==tg);cbRender();cbFx('dmg','-'+d,'sm');vib(18)}
-        else if(Math.random()<cbPlayer().dodge){figAct('dodge');cbFx('dmg',Tx("Ausgewichen"),'pl')}
+        else if(R.dodge||Math.random()<cbPlayer().dodge){R.dodge=0;figAct('dodge');cbFx('dmg',Tx("Ausgewichen"),'pl')}
         else{let d=it.v+e.str,ab=Math.min(R.blk,d);R.blk-=ab;d-=ab;R.hp=Math.max(0,R.hp-d);cbAnimOn('#cb-pl','hurt');figAct(R.hp>0?'hurt':'die');cbFx('dmg',d>0?'-'+d:Tx("Geblockt"),'pl');if(it.t==='big')cbAnimOn('#cbx','quake',500);vib(it.t==='big'?[30,40,30]:18)}
         cbAfter();
       },220);
@@ -3163,7 +3191,7 @@ function dkRender(){
   if(!el){el=document.createElement('div');el.id='dkx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',Tx("Dein Deck"));document.body.appendChild(el)}
   const C=cbColl(),d=cbDeckIds(),inD=new Set(d),M={};C.forEach(c=>M[c.id]=c);
   const card=(c,on)=>'<div class="dkc'+(on?' in':'')+'">'+cbCardHtml(Object.assign({},c),'data-act="dk-tg" data-id="'+c.id+'"')+'</div>';
-  const F=[['all',Tx("Alle")],['base',Tx("Grundkarten")],['boss',Tx("Boss-Karten")],['sh',Tx("Gefährten")]];
+  const F=[['all',Tx("Alle")],['base',Tx("Grundkarten")],['skill',Tx("Fähigkeiten")],['boss',Tx("Boss-Karten")],['sh',Tx("Gefährten")]];
   const list=C.filter(c=>!inD.has(c.id)&&(dkF==='all'||c.g===dkF));
   const sm=d.filter(x=>x.startsWith('m:')).length;
   el.innerHTML='<div class="dktop"><button type="button" class="btn ghost sm" data-act="dk-close">'+Tx("Fertig")+'</button><div class="dkh"><b>'+Tx("Dein Deck")+'</b><span class="'+(d.length<DECK_MIN?'bad':'')+'">'+d.length+' / '+DECK_MAX+'</span></div><span class="dksm">'+Tx("Beschwörungen {0}/{1}",sm,DECK_SUM)+'</span></div>'
@@ -3177,10 +3205,10 @@ function cbCardHtml(c,act,dis,k,n){
   const T=CB_T[c.k],R=c.r||0,col=(SRAR[R]||SRAR[0]).c,TY={atk:Tx("Angriff"),def:Tx("Abwehr"),skl:Tx("Fähigkeit"),sum:Tx("Beschwörung")}[T.t];
   const parts=[];const d=cbVal(c,'d'),b=cbVal(c,'b'),p=cbVal(c,'p'),h=cbVal(c,'h');
   if(d)parts.push(Tx("{0} Schaden",'<b>'+(d+(S.cb?(S.cb.str||0)+cbPlayer().str:0))+'</b>')+(T.x?' ×'+T.x:''));
-  if(b)parts.push(Tx("{0} Block",'<b>'+b+'</b>'));if(p)parts.push(Tx("{0} Gift",'<b>'+p+'</b>'));if(h)parts.push(Tx("+{0} Leben",'<b>'+h+'</b>'));if(T.st)parts.push(Tx("+{0} Stärke im Kampf",'<b>'+T.st+'</b>'));if(T.dr)parts.push(Tx("Ziehe {0} Karte",T.dr));if(T.ex)parts.push('<i>'+Tx("Einmalig")+'</i>');
+  if(b)parts.push(Tx("{0} Block",'<b>'+b+'</b>'));if(p)parts.push(Tx("{0} Gift",'<b>'+p+'</b>'));if(h)parts.push(Tx("+{0} Leben",'<b>'+h+'</b>'));if(T.st)parts.push(Tx("+{0} Stärke im Kampf",'<b>'+T.st+'</b>'));if(T.dr)parts.push(Tx("Ziehe {0} Karte",T.dr));if(T.dg)parts.push(Tx("Weicht dem nächsten Angriff aus"));if(T.hpp)parts.push(Tx("Heilt {0} % Leben",'<b>'+T.hpp+'</b>'));if(T.stn)parts.push(Tx("Gegner setzt aus"));if(T.gs)parts.push(Tx("Klaut {0} Gold",'<b>'+cbVal(c,'gs')+'+</b>'));if(T.ex)parts.push('<i>'+Tx("Einmalig")+'</i>');
   if(T.t==='sum'){const st=cbSumSt(c.sk,c.r);parts.unshift(Tx("{0} Leben",'<b>'+st.hp+'</b>'),Tx("Jede Runde:")+' '+cbSumTx(c.sk,st.v))}
   let pos='';if(n>1){const m=(n-1)/2,o=k-m;pos=' style="--i:'+k+';--o:'+o+';--n:'+n+';--rc:'+col+'"'}else pos=' style="--rc:'+col+'"';
-  return '<button type="button" class="cbc t-'+T.t+(dis?' off':'')+' r'+R+'"'+pos+' '+act+'><span class="cbfr"><span class="cbart"><img alt="" src="'+(c.src||'img/card-'+c.k+'.webp')+'" onerror="this.onerror=null;this.src=\'img/sh-'+T.img+'.webp\'"></span>'+(c.nm?'<span class="cbwho">'+esc(c.nm)+'</span>':'')+'<span class="cbnm">'+esc(T.n)+'</span><span class="cbty">'+TY+' · <i style="color:'+col+'">'+(SRAR[R]||SRAR[0]).n+'</i></span><span class="cbtx"><span>'+parts.join('<br>')+'</span></span><span class="cbgem"></span></span><span class="cbe">'+T.c+'</span></button>';
+  return '<button type="button" class="cbc t-'+T.t+(dis?' off':'')+' r'+R+'"'+pos+' '+act+'><span class="cbfr"><span class="cbart"><img alt="" src="'+(c.src||T.art||'img/card-'+c.k+'.webp')+'" onerror="this.onerror=null;this.src=\'img/sh-'+T.img+'.webp\'"></span>'+(c.nm?'<span class="cbwho">'+esc(c.nm)+'</span>':'')+'<span class="cbnm">'+esc(T.n)+'</span><span class="cbty">'+TY+' · <i style="color:'+col+'">'+(SRAR[R]||SRAR[0]).n+'</i></span><span class="cbtx"><span>'+parts.join('<br>')+'</span></span><span class="cbgem"></span></span><span class="cbe">'+T.c+'</span></button>';
 }
 function cbIntHtml(it,e){
   if(!it)return '';
@@ -3225,7 +3253,7 @@ function cbEntry(){
 }
 
 /* ---------- v65: Kampffigur aus Einzelteilen ---------- */
-const FIGD={"m":{"b":{"torso":{"f":"m-torso","w":493,"h":903,"p":[300,340],"a":-4,"s":1.11,"z":5,"X":772,"Y":630},"head":{"f":"m-head","w":243,"h":266,"p":[110,245],"a":4,"s":0.95,"z":4,"par":"torso","at":[272,62]},"armB":{"f":"m-armb","w":173,"h":244,"p":[70,30],"a":10,"s":0.92,"z":1,"par":"torso","at":[392,112]},"foreB":{"f":"m-foreb","w":105,"h":194,"p":[55,30],"a":-23,"s":1,"z":1.5,"par":"armB","at":[122,215]},"handB":{"f":"m-handb","w":105,"h":172,"p":[30,22],"a":0,"s":1,"z":1.6,"par":"foreB","at":[72,175]},"hip":{"f":"m-hip","w":243,"h":189,"p":[125,4],"a":4,"s":0.95,"z":7,"par":"torso","at":[318,482]},"thighL":{"f":"m-thighl","w":125,"h":252,"p":[70,25],"a":14,"s":1.1,"z":6,"par":"hip","at":[62,95]},"bootL":{"f":"m-bootl","w":165,"h":388,"p":[68,22],"a":-4,"s":1.0,"z":5.9,"par":"thighL","at":[60,250]},"thighR":{"f":"m-thighr","w":127,"h":263,"p":[75,25],"a":-6,"s":1.1,"z":6,"par":"hip","at":[188,100]},"bootR":{"f":"m-bootr","w":170,"h":380,"p":[78,20],"a":2,"s":1.0,"z":5.9,"par":"thighR","at":[60,262]},"armF":{"f":"m-armf","w":169,"h":248,"p":[110,32],"a":22,"s":0.95,"z":11,"par":"torso","at":[160,130]},"foreF":{"f":"m-foref","w":101,"h":197,"p":[55,30],"a":-14,"s":1,"z":12,"par":"armF","at":[48,222]},"fist":{"f":"m-fist","w":106,"h":140,"p":[45,15],"a":0,"s":1,"z":13,"par":"foreF","at":[45,180]},"g_wp":{"f":"m-gwp","w":731,"h":178,"p":[120,78],"a":35,"s":0.65,"z":12.5,"par":"fist","at":[50,75]}}},"f":{"b":{"torso":{"f":"f-torso","w":543,"h":879,"p":[330,300],"a":-1,"s":1.1238,"z":5,"X":780.2,"Y":667.9},"head":{"f":"f-head","w":371,"h":328,"p":[275,235],"a":1,"s":0.99,"z":4,"par":"torso","at":[300,40]},"armB":{"f":"f-armb","w":97,"h":259,"p":[65,22],"a":-2,"s":0.95,"z":1,"par":"torso","at":[392,105]},"foreB":{"f":"f-foreb","w":77,"h":236,"p":[40,22],"a":-18,"s":1,"z":5.5,"par":"armB","at":[55,238]},"handB":{"f":"f-handb","w":101,"h":174,"p":[25,20],"a":0,"s":1,"z":5.6,"par":"foreB","at":[40,218]},"hip":{"f":"f-hip","w":235,"h":170,"p":[118,4],"a":1,"s":0.95,"z":7,"par":"torso","at":[335,400]},"thighL":{"f":"f-thighl","w":127,"h":225,"p":[80,0],"a":14,"s":1.15,"z":8,"par":"hip","at":[55,100]},"bootL":{"f":"f-bootl","w":129,"h":326,"p":[60,18],"a":-4,"s":1.08,"z":7.9,"par":"thighL","at":[60,228]},"thighR":{"f":"f-thighr","w":123,"h":233,"p":[75,0],"a":-6,"s":1.15,"z":8,"par":"hip","at":[180,105]},"bootR":{"f":"f-bootr","w":177,"h":320,"p":[55,18],"a":2,"s":1.08,"z":7.9,"par":"thighR","at":[55,238]},"armF":{"f":"f-armf","w":118,"h":262,"p":[75,25],"a":22,"s":0.95,"z":11,"par":"torso","at":[205,115]},"foreF":{"f":"f-foref","w":79,"h":237,"p":[45,20],"a":-14,"s":1,"z":12,"par":"armF","at":[45,240]},"fist":{"f":"f-fist","w":92,"h":144,"p":[35,15],"a":0,"s":1,"z":13,"par":"foreF","at":[35,222]},"g_wp":{"f":"f-gwp","w":731,"h":178,"p":[120,78],"a":35,"s":0.65,"z":12.5,"par":"fist","at":[50,75]}}},"k":{"b":{"torso":{"f":"k-torso","w":337,"h":584,"p":[175,300],"a":0,"s":1.3253,"z":5,"X":760.0,"Y":589.4},"head":{"f":"k-head","w":192,"h":226,"p":[100,200],"a":0,"s":0.755,"z":4,"par":"torso","at":[182,18]},"hip":{"f":"k-hip","w":285,"h":168,"p":[140,15],"a":0,"s":1.03,"z":4.5,"par":"torso","at":[183,285]},"thighL":{"f":"k-thighl","w":150,"h":270,"p":[75,2],"a":14,"s":1.0,"z":4.7,"par":"hip","at":[70,135]},"bootL":{"f":"k-bootl","w":200,"h":368,"p":[75,15],"a":-6,"s":1.0,"z":4.65,"par":"thighL","at":[75,262]},"thighR":{"f":"k-thighr","w":166,"h":267,"p":[85,2],"a":-6,"s":1.0,"z":4.7,"par":"hip","at":[215,140]},"bootR":{"f":"k-bootr","w":206,"h":367,"p":[75,15],"a":2,"s":1.0,"z":4.65,"par":"thighR","at":[78,262]},"armB":{"f":"k-armb","w":241,"h":299,"p":[120,90],"a":-5,"s":0.93,"z":1,"par":"torso","at":[300,65]},"foreB":{"f":"k-foreb","w":165,"h":259,"p":[115,50],"a":-30,"s":1,"z":1.5,"par":"armB","at":[125,285]},"handB":{"f":"k-handb","w":152,"h":120,"p":[20,60],"a":100,"s":1,"z":1.6,"par":"foreB","at":[45,245]},"armF":{"f":"k-armf","w":238,"h":303,"p":[130,90],"a":8,"s":0.93,"z":11,"par":"torso","at":[12,60]},"foreF":{"f":"k-foref","w":163,"h":264,"p":[60,60],"a":30,"s":1,"z":11.5,"par":"armF","at":[100,285]},"fist":{"f":"k-fist","w":152,"h":120,"p":[20,60],"a":45,"s":1,"z":13,"par":"foreF","at":[125,250]},"g_wp":{"f":"k-gwp","w":1476,"h":276,"p":[250,138],"a":-43,"s":0.65,"z":12.5,"par":"fist","at":[80,60]}}},"a":{"b":{"torso":{"f":"a-torso","w":463,"h":557,"p":[370,330],"a":6,"s":1.1264,"z":5,"X":712.5,"Y":790.1},"head":{"f":"a-head","w":287,"h":333,"p":[165,290],"a":-4,"s":0.96,"z":6,"par":"torso","at":[345,30]},"hip":{"f":"a-hip","w":259,"h":199,"p":[125,0],"a":-6,"s":1.05,"z":4.5,"par":"torso","at":[372,300]},"thighL":{"f":"a-thighl","w":143,"h":245,"p":[70,0],"a":25,"s":1.0,"z":4.6,"par":"hip","at":[62,150]},"bootL":{"f":"a-bootl","w":168,"h":346,"p":[60,30],"a":-18,"s":1.0,"z":4.65,"par":"thighL","at":[85,238]},"thighR":{"f":"a-thighr","w":181,"h":243,"p":[80,0],"a":-12,"s":1.0,"z":4.6,"par":"hip","at":[200,150]},"bootR":{"f":"a-bootr","w":171,"h":347,"p":[55,30],"a":8,"s":1.0,"z":4.65,"par":"thighR","at":[106,238]},"armB":{"f":"a-armb","w":152,"h":258,"p":[95,30],"a":-28,"s":0.95,"z":1,"par":"torso","at":[430,110]},"foreB":{"f":"a-foreb","w":154,"h":208,"p":[35,20],"a":-5,"s":1,"z":1.5,"par":"armB","at":[45,245]},"handB":{"f":"a-handb","w":163,"h":160,"p":[30,40],"a":20,"s":1,"z":1.6,"par":"foreB","at":[125,190]},"armF":{"f":"a-armf","w":144,"h":266,"p":[85,30],"a":16,"s":0.95,"z":11,"par":"torso","at":[255,100]},"foreF":{"f":"a-foref","w":111,"h":256,"p":[50,20],"a":18,"s":1,"z":11.5,"par":"armF","at":[55,245]},"fist":{"f":"a-fist","w":115,"h":113,"p":[40,25],"a":10,"s":1,"z":12,"par":"foreF","at":[85,240]},"g_wp":{"f":"a-gwp","w":527,"h":117,"p":[100,48],"a":0,"s":0.55,"z":11.9,"par":"fist","at":[60,62]}}},"n":{"b":{"torso":{"f":"n-torso","w":499,"h":690,"p":[390,335],"a":2,"s":1.1905,"z":5,"X":838.1,"Y":610.1},"head":{"f":"n-head","w":268,"h":480,"p":[170,240],"a":0,"s":0.78,"z":6,"par":"torso","at":[345,50]},"hip":{"f":"n-hip","w":293,"h":247,"p":[145,0],"a":-2,"s":0.95,"z":4.5,"par":"torso","at":[392,420]},"thighL":{"f":"n-thighl","w":184,"h":326,"p":[110,0],"a":8,"s":1.0,"z":4.6,"par":"hip","at":[75,150]},"bootL":{"f":"n-bootl","w":169,"h":349,"p":[85,0],"a":-6,"s":1.0,"z":4.7,"par":"thighL","at":[85,270]},"thighR":{"f":"n-thighr","w":160,"h":321,"p":[100,0],"a":-6,"s":1.0,"z":4.6,"par":"hip","at":[215,150]},"bootR":{"f":"n-bootr","w":237,"h":342,"p":[95,0],"a":4,"s":1.0,"z":4.7,"par":"thighR","at":[78,270]},"armB":{"f":"n-armb","w":165,"h":305,"p":[105,40],"a":-8,"s":0.95,"z":1,"par":"torso","at":[455,120]},"foreB":{"f":"n-foreb","w":123,"h":221,"p":[60,30],"a":-8,"s":1,"z":1.5,"par":"armB","at":[60,290]},"handB":{"f":"n-handb","w":100,"h":134,"p":[40,15],"a":-10,"s":1,"z":1.6,"par":"foreB","at":[75,205]},"armF":{"f":"n-armf","w":144,"h":304,"p":[75,30],"a":22,"s":0.95,"z":11,"par":"torso","at":[265,140]},"foreF":{"f":"n-foref","w":119,"h":225,"p":[45,30],"a":-6,"s":1,"z":11.5,"par":"armF","at":[60,290]},"fist":{"f":"n-fist","w":100,"h":134,"p":[40,15],"a":0,"s":1,"z":12,"par":"foreF","at":[45,210]},"g_wp":{"f":"n-gwp","w":1224,"h":298,"p":[250,118],"a":40,"s":0.42,"z":11.9,"par":"fist","at":[50,80]}}},"s":{"b":{"torso":{"f":"s-torso","w":425,"h":781,"p":[290,240],"a":0,"s":1.4958,"z":5,"X":779.2,"Y":645.6},"head":{"f":"s-head","w":340,"h":508,"p":[245,195],"a":0,"s":0.89,"z":4,"par":"torso","at":[245,52]},"skirt":{"f":"s-skirt","w":293,"h":160,"p":[150,0],"a":0,"s":0.92,"z":5.6,"par":"torso","at":[268,272]},"thighL":{"f":"s-thighl","w":104,"h":240,"p":[50,0],"a":6,"s":1.0,"z":5.5,"par":"torso","at":[235,330]},"bootL":{"f":"s-bootl","w":148,"h":312,"p":[55,10],"a":-3,"s":1.0,"z":5.45,"par":"thighL","at":[50,228]},"thighR":{"f":"s-thighr","w":104,"h":232,"p":[50,0],"a":-3,"s":1.0,"z":5.5,"par":"torso","at":[305,330]},"bootR":{"f":"s-bootr","w":165,"h":311,"p":[50,10],"a":2,"s":1.0,"z":5.45,"par":"thighR","at":[52,222]},"armB":{"f":"s-armb","w":136,"h":208,"p":[70,20],"a":-10,"s":1.0,"z":1,"par":"torso","at":[335,140]},"foreB":{"f":"s-foreb","w":204,"h":155,"p":[40,35],"a":30,"s":1,"z":1.5,"par":"armB","at":[80,195]},"handB":{"f":"s-handb","w":168,"h":136,"p":[20,30],"a":20,"s":1,"z":1.6,"par":"foreB","at":[175,135]},"armF":{"f":"s-armf","w":132,"h":209,"p":[65,20],"a":15,"s":1.0,"z":11,"par":"torso","at":[115,145]},"foreF":{"f":"s-foref","w":192,"h":163,"p":[35,35],"a":62,"s":1,"z":11.5,"par":"armF","at":[65,195]},"fist":{"f":"s-fist","w":125,"h":83,"p":[15,40],"a":-55,"s":1,"z":12,"par":"foreF","at":[160,145]},"g_wp":{"f":"s-gwp","w":1400,"h":229,"p":[720,115],"a":-112,"s":0.78,"z":11.9,"par":"fist","at":[70,40]}}}};
+const FIGD={"m":{"b":{"torso":{"f":"m-torso","w":493,"h":903,"p":[300,340],"a":-4,"s":1.11,"z":5,"X":772,"Y":630},"head":{"f":"m-head","w":243,"h":266,"p":[110,245],"a":4,"s":0.95,"z":4,"par":"torso","at":[272,62]},"armB":{"f":"m-armb","w":173,"h":244,"p":[70,30],"a":10,"s":0.92,"z":1,"par":"torso","at":[392,112]},"foreB":{"f":"m-foreb","w":105,"h":194,"p":[55,30],"a":-23,"s":1,"z":1.5,"par":"armB","at":[122,215]},"handB":{"f":"m-handb","w":105,"h":172,"p":[30,22],"a":0,"s":1,"z":1.6,"par":"foreB","at":[72,175]},"hip":{"f":"m-hip","w":243,"h":189,"p":[125,4],"a":4,"s":0.95,"z":7,"par":"torso","at":[318,482]},"thighL":{"f":"m-thighl","w":125,"h":252,"p":[70,25],"a":14,"s":1.1,"z":6,"par":"hip","at":[62,95]},"bootL":{"f":"m-bootl","w":165,"h":388,"p":[68,22],"a":-4,"s":1.0,"z":5.9,"par":"thighL","at":[60,250]},"thighR":{"f":"m-thighr","w":127,"h":263,"p":[75,25],"a":-6,"s":1.1,"z":6,"par":"hip","at":[188,100]},"bootR":{"f":"m-bootr","w":170,"h":380,"p":[78,20],"a":2,"s":1.0,"z":5.9,"par":"thighR","at":[60,262]},"armF":{"f":"m-armf","w":169,"h":248,"p":[110,32],"a":22,"s":0.95,"z":11,"par":"torso","at":[160,130]},"foreF":{"f":"m-foref","w":101,"h":197,"p":[55,30],"a":-14,"s":1,"z":12,"par":"armF","at":[48,222]},"fist":{"f":"m-fist","w":106,"h":140,"p":[45,15],"a":0,"s":1,"z":13,"par":"foreF","at":[45,180]},"g_wp":{"f":"m-gwp","w":731,"h":178,"p":[120,78],"a":18,"s":0.65,"z":12.5,"par":"fist","at":[52,108]}}},"f":{"b":{"torso":{"f":"f-torso","w":543,"h":879,"p":[330,300],"a":-1,"s":1.1238,"z":5,"X":780.2,"Y":667.9},"head":{"f":"f-head","w":371,"h":328,"p":[275,235],"a":1,"s":0.99,"z":4,"par":"torso","at":[300,40]},"armB":{"f":"f-armb","w":97,"h":259,"p":[65,22],"a":-2,"s":0.95,"z":1,"par":"torso","at":[392,105]},"foreB":{"f":"f-foreb","w":77,"h":236,"p":[40,22],"a":-18,"s":1,"z":5.5,"par":"armB","at":[55,238]},"handB":{"f":"f-handb","w":101,"h":174,"p":[25,20],"a":0,"s":1,"z":5.6,"par":"foreB","at":[40,218]},"hip":{"f":"f-hip","w":235,"h":170,"p":[118,4],"a":1,"s":0.95,"z":7,"par":"torso","at":[335,400]},"thighL":{"f":"f-thighl","w":127,"h":225,"p":[80,0],"a":14,"s":1.15,"z":6.5,"par":"hip","at":[55,100]},"bootL":{"f":"f-bootl","w":129,"h":326,"p":[60,18],"a":-4,"s":1.08,"z":6.4,"par":"thighL","at":[60,228]},"thighR":{"f":"f-thighr","w":123,"h":233,"p":[75,0],"a":-6,"s":1.15,"z":6.5,"par":"hip","at":[180,105]},"bootR":{"f":"f-bootr","w":177,"h":320,"p":[55,18],"a":2,"s":1.08,"z":6.4,"par":"thighR","at":[55,238]},"armF":{"f":"f-armf","w":118,"h":262,"p":[75,25],"a":22,"s":0.95,"z":11,"par":"torso","at":[205,115]},"foreF":{"f":"f-foref","w":79,"h":237,"p":[45,20],"a":-14,"s":1,"z":12,"par":"armF","at":[45,240]},"fist":{"f":"f-fist","w":92,"h":144,"p":[35,15],"a":0,"s":1,"z":13,"par":"foreF","at":[35,222]},"g_wp":{"f":"f-gwp","w":731,"h":178,"p":[120,78],"a":18,"s":0.65,"z":12.5,"par":"fist","at":[42,108]}}},"k":{"b":{"torso":{"f":"k-torso","w":337,"h":584,"p":[175,300],"a":0,"s":1.3253,"z":5,"X":760.0,"Y":589.4},"head":{"f":"k-head","w":192,"h":226,"p":[100,200],"a":0,"s":0.755,"z":4,"par":"torso","at":[182,18]},"hip":{"f":"k-hip","w":285,"h":168,"p":[140,15],"a":0,"s":1.03,"z":4.5,"par":"torso","at":[183,285]},"thighL":{"f":"k-thighl","w":150,"h":270,"p":[75,2],"a":14,"s":1.0,"z":4.7,"par":"hip","at":[70,135]},"bootL":{"f":"k-bootl","w":200,"h":368,"p":[75,15],"a":-6,"s":1.0,"z":4.65,"par":"thighL","at":[75,262]},"thighR":{"f":"k-thighr","w":166,"h":267,"p":[85,2],"a":-6,"s":1.0,"z":4.7,"par":"hip","at":[215,140]},"bootR":{"f":"k-bootr","w":206,"h":367,"p":[75,15],"a":2,"s":1.0,"z":4.65,"par":"thighR","at":[78,262]},"armB":{"f":"k-armb","w":241,"h":299,"p":[120,90],"a":-5,"s":0.93,"z":1,"par":"torso","at":[300,65]},"foreB":{"f":"k-foreb","w":165,"h":259,"p":[115,50],"a":-30,"s":1,"z":1.5,"par":"armB","at":[125,285]},"handB":{"f":"k-handb","w":152,"h":120,"p":[20,60],"a":100,"s":1,"z":1.6,"par":"foreB","at":[45,245]},"armF":{"f":"k-armf","w":238,"h":303,"p":[130,90],"a":8,"s":0.93,"z":11,"par":"torso","at":[12,60]},"foreF":{"f":"k-foref","w":163,"h":264,"p":[60,60],"a":30,"s":1,"z":11.5,"par":"armF","at":[100,285]},"fist":{"f":"k-fist","w":152,"h":120,"p":[20,60],"a":45,"s":1,"z":13,"par":"foreF","at":[125,250]},"g_wp":{"f":"k-gwp","w":1476,"h":276,"p":[250,138],"a":-43,"s":0.65,"z":12.5,"par":"fist","at":[103,75]}}},"a":{"b":{"torso":{"f":"a-torso","w":463,"h":557,"p":[370,330],"a":6,"s":1.1264,"z":5,"X":712.5,"Y":790.1},"head":{"f":"a-head","w":287,"h":333,"p":[165,290],"a":-4,"s":0.96,"z":6,"par":"torso","at":[345,30]},"hip":{"f":"a-hip","w":259,"h":199,"p":[125,0],"a":-6,"s":1.05,"z":4.5,"par":"torso","at":[372,300]},"thighL":{"f":"a-thighl","w":143,"h":245,"p":[70,0],"a":25,"s":1.0,"z":4.6,"par":"hip","at":[62,150]},"bootL":{"f":"a-bootl","w":168,"h":346,"p":[60,30],"a":-18,"s":1.0,"z":4.65,"par":"thighL","at":[85,238]},"thighR":{"f":"a-thighr","w":181,"h":243,"p":[80,0],"a":-12,"s":1.0,"z":4.6,"par":"hip","at":[200,150]},"bootR":{"f":"a-bootr","w":171,"h":347,"p":[55,30],"a":8,"s":1.0,"z":4.65,"par":"thighR","at":[106,238]},"armB":{"f":"a-armb","w":152,"h":258,"p":[95,30],"a":-28,"s":0.95,"z":1,"par":"torso","at":[430,110]},"foreB":{"f":"a-foreb","w":154,"h":208,"p":[38,42],"a":-5,"s":1,"z":1.5,"par":"armB","at":[50,232]},"handB":{"f":"a-handb","w":163,"h":160,"p":[30,40],"a":20,"s":1,"z":1.6,"par":"foreB","at":[125,190]},"armF":{"f":"a-armf","w":144,"h":266,"p":[85,30],"a":16,"s":0.95,"z":11,"par":"torso","at":[255,100]},"foreF":{"f":"a-foref","w":111,"h":256,"p":[50,42],"a":18,"s":1,"z":11.5,"par":"armF","at":[38,228]},"fist":{"f":"a-fist","w":115,"h":113,"p":[40,25],"a":10,"s":1,"z":12,"par":"foreF","at":[85,240]},"g_wp":{"f":"a-gwp","w":527,"h":117,"p":[100,48],"a":0,"s":0.55,"z":11.9,"par":"fist","at":[60,62]}}},"n":{"b":{"torso":{"f":"n-torso","w":499,"h":690,"p":[390,335],"a":2,"s":1.1905,"z":5,"X":838.1,"Y":610.1},"head":{"f":"n-head","w":268,"h":480,"p":[170,240],"a":0,"s":0.78,"z":6,"par":"torso","at":[345,50]},"hip":{"f":"n-hip","w":293,"h":247,"p":[145,0],"a":-2,"s":0.95,"z":4.5,"par":"torso","at":[392,420]},"thighL":{"f":"n-thighl","w":184,"h":326,"p":[110,0],"a":8,"s":1.0,"z":4.6,"par":"hip","at":[75,150]},"bootL":{"f":"n-bootl","w":169,"h":349,"p":[85,0],"a":-6,"s":1.0,"z":4.7,"par":"thighL","at":[85,270]},"thighR":{"f":"n-thighr","w":160,"h":321,"p":[100,0],"a":-6,"s":1.0,"z":4.6,"par":"hip","at":[215,150]},"bootR":{"f":"n-bootr","w":237,"h":342,"p":[95,0],"a":4,"s":1.0,"z":4.7,"par":"thighR","at":[78,270]},"armB":{"f":"n-armb","w":165,"h":305,"p":[105,40],"a":-8,"s":0.95,"z":1,"par":"torso","at":[455,120]},"foreB":{"f":"n-foreb","w":123,"h":221,"p":[60,30],"a":-8,"s":1,"z":1.5,"par":"armB","at":[60,290]},"handB":{"f":"n-handb","w":100,"h":134,"p":[40,15],"a":-10,"s":1,"z":1.6,"par":"foreB","at":[75,205]},"armF":{"f":"n-armf","w":144,"h":304,"p":[75,30],"a":22,"s":0.95,"z":11,"par":"torso","at":[265,140]},"foreF":{"f":"n-foref","w":119,"h":225,"p":[45,30],"a":-6,"s":1,"z":11.5,"par":"armF","at":[60,290]},"fist":{"f":"n-fist","w":100,"h":134,"p":[40,15],"a":0,"s":1,"z":12,"par":"foreF","at":[45,210]},"g_wp":{"f":"n-gwp","w":1224,"h":298,"p":[290,118],"a":40,"s":0.42,"z":11.9,"par":"fist","at":[50,80]}}},"s":{"b":{"torso":{"f":"s-torso","w":425,"h":781,"p":[290,240],"a":0,"s":1.4958,"z":5,"X":779.2,"Y":645.6},"head":{"f":"s-head","w":340,"h":508,"p":[245,195],"a":0,"s":0.89,"z":4,"par":"torso","at":[245,52]},"skirt":{"f":"s-skirt","w":293,"h":160,"p":[150,0],"a":0,"s":0.92,"z":5.6,"par":"torso","at":[268,272]},"thighL":{"f":"s-thighl","w":104,"h":240,"p":[50,0],"a":6,"s":1.0,"z":5.5,"par":"torso","at":[235,330]},"bootL":{"f":"s-bootl","w":148,"h":312,"p":[55,10],"a":-3,"s":1.0,"z":5.45,"par":"thighL","at":[50,228]},"thighR":{"f":"s-thighr","w":104,"h":232,"p":[50,0],"a":-3,"s":1.0,"z":5.5,"par":"torso","at":[305,330]},"bootR":{"f":"s-bootr","w":165,"h":311,"p":[50,10],"a":2,"s":1.0,"z":5.45,"par":"thighR","at":[52,222]},"armB":{"f":"s-armb","w":136,"h":208,"p":[70,20],"a":-10,"s":1.0,"z":1,"par":"torso","at":[335,140]},"foreB":{"f":"s-foreb","w":204,"h":155,"p":[40,35],"a":30,"s":1,"z":1.5,"par":"armB","at":[80,195]},"handB":{"f":"s-handb","w":168,"h":136,"p":[20,30],"a":20,"s":1,"z":1.6,"par":"foreB","at":[175,135]},"armF":{"f":"s-armf","w":132,"h":209,"p":[65,20],"a":15,"s":1.0,"z":11,"par":"torso","at":[115,145]},"foreF":{"f":"s-foref","w":192,"h":163,"p":[35,35],"a":62,"s":1,"z":11.5,"par":"armF","at":[65,195]},"fist":{"f":"s-fist","w":125,"h":83,"p":[15,40],"a":-55,"s":1,"z":12,"par":"foreF","at":[160,145]},"g_wp":{"f":"s-gwp","w":1400,"h":229,"p":[720,115],"a":-112,"s":0.78,"z":11.9,"par":"fist","at":[70,40]}}}};
 const FIG_VB={x:100,y:-30,w:1250,h:1630};
 const FIG_OPT={
  g:[['m',Tx("Jäger"),0],['f',Tx("Jägerin"),0],['k',Tx("Krieger"),0],['a',Tx("Schattenklinge"),0],['n',Tx("Nordwächter"),0],['s',Tx("Sternweberin"),0]],
@@ -3330,7 +3358,7 @@ const TOUR=[
  {id:'t-tab',sec:'train',sel:tabN(2),skipIf:()=>tab==='plan',t:Tx("Training: dein Wochenplan. Tippe auf Training.")},
  {id:'t-lock',sec:'train',np:1,info:1,t:Tx("Training ist Premium: Plan, Einheiten und Stoppuhr. Mit dem Gratis-Test siehst du alles.")},
  {id:'t-quick',sec:'train',p:1,sel:'[data-act=tp-quick]',skipIf:()=>!!S.tp,t:Tx("Tippe auf Plan erstellen. Die App baut ihn aus deinem Fragebogen.")},
- {id:'t-day',sec:'train',p:1,info:1,opt:1,on:()=>{if(S.tp&&S.tp.days){const t=wdToday();let i=isTrain(S.tp.days[t])?t:S.tp.days.findIndex(isTrain);if(i>=0&&i!==tpDay){tpDay=i;tpOpenEx=null;render()}}},sel:()=>{const e=document.querySelector('[data-act=tp-day]');return e&&e.parentElement},t:Tx("Hier wählst du den Wochentag. Jeder Tag hat sein eigenes Training oder ist frei.")},
+ {id:'t-day',sec:'train',p:1,info:1,opt:1,on:()=>{if(S.tp&&S.tp.days){const t=tpIdxOf(dayKey());let i=isTrain(S.tp.days[t])?t:S.tp.days.findIndex(isTrain);if(i>=0&&i!==tpDay){tpDay=i;tpOpenEx=null;render()}}},sel:()=>{const e=document.querySelector('[data-act=tp-day]');return e&&e.parentElement},t:Tx("Hier wählst du den Wochentag. Jeder Tag hat sein eigenes Training oder ist frei.")},
  {id:'t-ex',sec:'train',p:1,opt:1,sel:'[data-act=tp-ex]',skipIf:()=>!!document.querySelector('[data-act=tp-step]'),t:Tx("Tippe auf eine Übung, um sie zu öffnen.")},
  {id:'t-step',sec:'train',p:1,info:1,opt:1,sel:()=>{const e=document.querySelector('[data-act=tp-step]');return e&&e.parentElement&&e.parentElement.parentElement},t:Tx("Mit Plus und Minus änderst du Sätze und Wiederholungen.")},
  {id:'t-acts',sec:'train',p:1,info:1,opt:1,sel:'.tp-acts',t:Tx("Pfeile ändern die Reihenfolge. Ersetzen tauscht die Übung, Entfernen nimmt sie aus dem Tag.")},
@@ -3716,7 +3744,7 @@ function syncTraining(){
   if(!Array.isArray(S.quests))return;
   if(!premOn()){S.quests=S.quests.filter(x=>x.type!=='gym'||x.done);return}
   if(S.tp&&S.tp.days){const k0=dayKey();S.tp.days.forEach(d=>{if(d&&d.ex&&d.ex.some(x=>x.once&&x.once!==k0))d.ex=d.ex.filter(x=>!x.once||x.once===k0)})}
-  const d=S.tp&&S.tp.days&&S.tp.days[wdToday()],tk=dayKey();
+  const d=S.tp&&S.tp.days&&S.tp.days[tpIdxOf(dayKey())],tk=dayKey();
   let q=S.quests.find(x=>x.type==='gym'&&x.day===tk);
   S.quests=S.quests.filter(x=>x.type!=='gym'||x===q);
   if(!isTrain(d)){if(q&&!q.done)S.quests=S.quests.filter(x=>x!==q);return}
@@ -3724,8 +3752,19 @@ function syncTraining(){
   if(!q){S.quests.push({id:uid(),type:'gym',name:'GYM: '+d.n,target:1,unit:'',stat:gymStat(d),xp:st.xp,gold:Math.round(st.xp*GOLD_K),rank:'E',cur:0,done:false,day:tk});return}
   if(!q.done){q.name='GYM: '+d.n;q.stat=gymStat(d);q.xp=st.xp;q.gold=Math.round(st.xp*GOLD_K)}
 }
+function wdS(i){return tpCyc()?Tx("T{0}",i+1):WD[i]}
+function wdL(i){return tpCyc()?Tx("Einheit {0}",i+1):WDL[i]}
+function tpCyc(){const c=S.tp&&S.tp.set&&S.tp.set.cyc;return c&&c.on>0&&c.off>0&&c.st?c:null}
+function tpIdxOf(k){
+  const w=wdOf(k);if(!S.tp)return w;const c=tpCyc();if(!c)return w;
+  const tr=S.tp.days.map((d,i)=>isTrain(d)?i:-1).filter(i=>i>=0);if(!tr.length)return w;
+  const L=c.on+c.off,d=dayNum(k)-dayNum(c.st),p=((d%L)+L)%L;
+  if(p>=c.on){const r=S.tp.days.findIndex(x=>!isTrain(x));return r>=0?r:7}
+  const n=Math.floor(d/L)*c.on+p;return tr[((n%tr.length)+tr.length)%tr.length];
+}
 function nextTrain(){
   if(!S.tp)return null;
+  if(tpCyc()){for(let k=1;k<=14;k++){const i=tpIdxOf(addDays(dayKey(),k)),d=S.tp.days[i];if(isTrain(d))return {i,d,k}}return null}
   const t=wdToday();
   for(let k=1;k<=7;k++){const i=(t+k)%7,d=S.tp.days[i];if(isTrain(d))return {i,d,k}}
   return null;
@@ -3817,7 +3856,7 @@ const tgtTxt=(e,x)=>(e.m==='min'||e.m==='km')?x.r+' '+unitOf(e):x.s+' × '+x.r+'
 function gymCard0(){
   if(!premOn())return '';
   if(!S.tp)return Tx("<section id=\"gymc\" class=\"win gym\"><div class=\"gbanner\"><img alt=\"\" src=\"img/ui-plan.webp\" onerror=\"this.remove()\"><span class=\"gtag\">GYM</span><div class=\"gcap\"><div class=\"gt\">Trainingsplan</div><div class=\"gs\">Übungen, Sätze und Ruhetage</div></div></div><p class=\"gx\">Lass dir einen Wochenplan erstellen. An jedem Trainingstag erscheint hier deine GYM-Quest.</p><div class=\"acts\"><button class=\"btn\" data-act=\"tp-quick\">Plan erstellen</button><button class=\"btn ghost\" data-act=\"go-plan\">Anpassen</button></div></section>");
-  const t=wdToday(),d=S.tp.days[t],q=S.quests.find(x=>x.type==='gym'&&x.day===dayKey());
+  const t=tpIdxOf(dayKey()),d=S.tp.days[t],q=S.quests.find(x=>x.type==='gym'&&x.day===dayKey());
   if(!isTrain(d)){
     const nx=nextTrain();
     return Tx("<section id=\"gymc\" class=\"win gym rest\"><div class=\"gbanner\"><img alt=\"\" src=\"img/foc-rest.webp\" onerror=\"imgFb(this,'img/cat-beweglichkeit.webp')\"><span class=\"gtag\">RUHE</span><div class=\"gcap\"><div class=\"gt\">Ruhetag</div><div class=\"gs\">Erholung gehört zum Training</div></div></div>{0}{1}</section>",nx?Tx("<p class=\"gx\">Nächste Einheit: {0}, {1}.</p>",nx.k===1?Tx("morgen"):WDL[nx.i],esc(nx.d.n)):'',S.started?Tx("<div class=\"chips\"><span class=\"chip sys\">Sport-Quests entfallen</span></div>"):'');
@@ -3842,6 +3881,7 @@ function setForm(){
   let h=Tx("<div class=\"ob-grp\" style=\"margin-top:6px\"><span class=\"lbl\">Wo trainierst du?</span><div class=\"oc-list two\">{0}{1}</div></div>",obCard('tps-place','gym',d.place==='gym',gico('eq-machine',34),Tx("Studio"),Tx("Alle Geräte"),'sm'),obCard('tps-place','home',d.place==='home',gico('eq-body',34),Tx("Zuhause"),Tx("Dein Equipment"),'sm'));
   if(d.place==='home')h+=Tx("<div class=\"ob-grp\"><span class=\"lbl\">Was hast du zu Hause?</span><div class=\"pick\">{0}</div><p class=\"ob-note\">Ohne Geräte trainierst du mit dem Körpergewicht. Mit Stange oder Band wird das Rückentraining besser.</p></div>",[['bar',Tx("Klimmzugstange"),'eq-bar'],['db',Tx("Kurzhanteln"),'eq-dumbbell'],['bd',Tx("Widerstandsband"),'eq-band']].map(a=>'<button type="button" class="cl'+(d.eq.includes(a[0])?' on':'')+'" aria-pressed="'+d.eq.includes(a[0])+'" data-act="tps-eq" data-id="'+a[0]+'">'+gico(a[2],46)+'<span>'+a[1]+'</span></button>').join(''));
   h+=Tx("<div class=\"ob-grp\"><span class=\"lbl\">Trainingstage pro Woche</span><div class=\"pick\">{0}</div></div>",[2,3,4,5,6,7].map(n=>chipBtn('tps-days',n,d.days===n,n)).join(''));
+  {const cy=d.cyc&&d.cyc.on?d.cyc.on+'-'+d.cyc.off:'0';h+='<div class="ob-grp"><span class="lbl">'+Tx("Rhythmus")+'</span><div class="pick">'+[['0',Tx("Feste Wochentage")],['2-1',Tx("2 Tage an, 1 Pause")],['3-1',Tx("3 Tage an, 1 Pause")],['2-2',Tx("2 an, 2 Pause")],['1-1',Tx("Jeden 2. Tag")]].map(a=>chipBtn('tps-cyc',a[0],cy===a[0],a[1])).join('')+'</div><p class="ob-note">'+Tx("Fortlaufend heißt: Deine Einheiten laufen der Reihe nach weiter, unabhängig vom Wochentag. Gestartet wird heute.")+'</p></div>'}
   h+=Tx("<div class=\"ob-grp\"><span class=\"lbl\">Zeit pro Einheit</span><div class=\"pick\">{0}</div></div>",[15,30,45,60].map(n=>chipBtn('tps-time',n,d.time===n,n===60?Tx("60+ Min."):Tx("{0} Min.",n))).join(''));
   h+=Tx("<div class=\"ob-grp\"><span class=\"lbl\">Erfahrung</span><div class=\"pick\">{0}</div></div>",[['anf',Tx("Anfänger")],['mid',Tx("Fortgeschritten")],['adv',Tx("Erfahren")]].map(a=>chipBtn('tps-lvl',a[0],d.level===a[0],a[1])).join(''));
   const rf=recFoc(d);
@@ -3855,10 +3895,10 @@ function setForm(){
   return h;
 }
 function weekStrip0(){
-  const t=wdToday(),done=new Set(weekLog().map(e=>wdOf(e.d))),nt=trainDays();
+  const t=tpIdxOf(dayKey()),done=new Set(weekLog().map(e=>tpIdxOf(e.d))),nt=trainDays();
   return Tx("<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Wochenplan</div><h2>Diese Woche</h2></div><span class=\"qp\">{0} / {1} Einheiten</span></div><div class=\"bar ok\" style=\"margin-bottom:10px\"><i style=\"width:{2}%\"></i></div><div class=\"wk7\">{3}</div></section>",done.size,nt,nt?Math.min(100,done.size/nt*100):0,S.tp.days.map((d,i)=>{
      const tr=!!d.t,lab=tr?(FOC[d.f]?FOC[d.f].sh:String(d.n||Tx("Training")).slice(0,6)):Tx("Ruhe");
-     return '<button type="button" class="'+(i===tpDay?'on':'')+(i===t?' today':'')+(tr?'':' rest')+'" data-act="tp-day" data-id="'+i+'" aria-pressed="'+(i===tpDay)+'" aria-label="'+WDL[i]+', '+(tr?esc(d.n):'Ruhetag')+(done.has(i)?Tx(", erledigt"):'')+'"><span class="d">'+WD[i]+'</span>'+(tr?dayThumb(d,38):focThumb('rest',38,'beweglichkeit'))+'<span class="l">'+esc(lab)+'</span>'+(done.has(i)?'<img class="dn" alt="" src="img/ico-setdone.webp">':'')+'</button>';
+     return '<button type="button" class="'+(i===tpDay?'on':'')+(i===t?' today':'')+(tr?'':' rest')+'" data-act="tp-day" data-id="'+i+'" aria-pressed="'+(i===tpDay)+'" aria-label="'+wdL(i)+', '+(tr?esc(d.n):'Ruhetag')+(done.has(i)?Tx(", erledigt"):'')+'"><span class="d">'+wdS(i)+'</span>'+(tr?dayThumb(d,38):focThumb('rest',38,'beweglichkeit'))+'<span class="l">'+esc(lab)+'</span>'+(done.has(i)?'<img class="dn" alt="" src="img/ico-setdone.webp">':'')+'</button>';
    }).join(''));
 }
 function exRow(x,i,n){
@@ -3872,8 +3912,8 @@ function exRow(x,i,n){
   return h+'</div>';
 }
 function dayEditor0(){
-  const d=S.tp.days[tpDay],t=wdToday();
-  let h=Tx("<section class=\"win\"><div class=\"gbanner sm\"><img alt=\"\" src=\"img/{0}.webp\" onerror=\"imgFb(this,'img/cat-{1}.webp')\"></div><div class=\"sub\"><div><div class=\"lbl\">{2}{3}</div><h2>{4}</h2></div><div class=\"kind\" role=\"group\" aria-label=\"Tagesart\"><button type=\"button\" class=\"{5}\" data-act=\"tp-kind\" data-id=\"train\" aria-pressed=\"{6}\">Training</button><button type=\"button\" class=\"{7}\" data-act=\"tp-kind\" data-id=\"rest\" aria-pressed=\"{8}\">Ruhetag</button></div></div>",d.t?(dayFoc(d)?'foc-'+fImg(dayFoc(d)):'cat-'+mainCat(d)):'foc-rest',d.t?mainCat(d):'beweglichkeit',WDL[tpDay],tpDay===t?Tx(" · heute"):'',d.t?esc(d.n):'Ruhetag',d.t?'on':'',!!d.t,d.t?'':'on',!d.t);
+  const d=S.tp.days[tpDay],t=tpIdxOf(dayKey());
+  let h=Tx("<section class=\"win\"><div class=\"gbanner sm\"><img alt=\"\" src=\"img/{0}.webp\" onerror=\"imgFb(this,'img/cat-{1}.webp')\"></div><div class=\"sub\"><div><div class=\"lbl\">{2}{3}</div><h2>{4}</h2></div><div class=\"kind\" role=\"group\" aria-label=\"Tagesart\"><button type=\"button\" class=\"{5}\" data-act=\"tp-kind\" data-id=\"train\" aria-pressed=\"{6}\">Training</button><button type=\"button\" class=\"{7}\" data-act=\"tp-kind\" data-id=\"rest\" aria-pressed=\"{8}\">Ruhetag</button></div></div>",d.t?(dayFoc(d)?'foc-'+fImg(dayFoc(d)):'cat-'+mainCat(d)):'foc-rest',d.t?mainCat(d):'beweglichkeit',wdL(tpDay),tpDay===t?Tx(" · heute"):'',d.t?esc(d.n):'Ruhetag',d.t?'on':'',!!d.t,d.t?'':'on',!d.t);
   if(!d.t){
     h+=Tx("<div class=\"gr\" style=\"margin:4px 0 12px\">{0}<p class=\"dim\" style=\"font-size:14px\">An Ruhetagen wächst du. Schlafen, genug essen und locker bewegen reichen. Die Quests laufen normal weiter.</p></div>{1}",gico('ico-rest',64),tpFocus?focusPick():Tx("<div class=\"acts\"><button class=\"btn ok\" data-act=\"tp-kind\" data-id=\"own\">Eigenes Training</button><button class=\"btn ghost\" data-act=\"tp-focus-open\">Vorschlag wählen</button></div>"));
     return h+'</section>';
@@ -4008,7 +4048,7 @@ function planApply(pl){
     return ex.length?Object.assign({},d,{ex:ex}):restDay();
   });
   S.tp={v:1,set:pl.set,days:days,at:dayKey()};
-  S.tpHide=false;tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=wdToday();
+  S.tpHide=false;tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=tpIdxOf(dayKey());
   syncTraining();save();
   try{remSchedule(true)}catch(e){}
 }
@@ -4144,7 +4184,7 @@ function dayMuLine(d){
 function gymCard(){
   let h=gymCard0();
   try{
-    const d=S.tp&&S.tp.days[wdToday()];
+    const d=S.tp&&S.tp.days[tpIdxOf(dayKey())];
     if(h&&isTrain(d)&&h.indexOf('class="gdone"')<0){
       const l=dayMuLine(d),m='<div class="acts"><button class="btn ok" data-act="ses-open">';
       if(l&&h.indexOf(m)>0)h=h.replace(m,x=>l+x);
@@ -4211,7 +4251,7 @@ function dlOpen(){
   const L=dlL();
   let b='';
   if(!L.length)b=Tx("<div class=\"empty\">Noch kein Tag gespeichert. Tippe bei einem Trainingstag auf „Tag speichern“.</div>");
-  else b=L.map(x=>Tx("<div class=\"item\" style=\"margin-top:8px\"><span class=\"nm\">{0}<small class=\"dim\" style=\"display:block;font-weight:400\">{1} Übungen · {2} Sätze</small></span></div>{3}<div class=\"acts\" style=\"margin:4px 0 2px\"><button class=\"btn ok sm\" data-act=\"dl-load\" data-id=\"{4}\">In {5} laden</button><button class=\"btn ghost sm\" data-act=\"rn-open\" data-k=\"dl\" data-id=\"{6}\">Umbenennen</button><button class=\"btn {7} sm\" data-act=\"dl-del\" data-id=\"{8}\">{9}</button></div>",esc(x.n),Number(x.c)||0,Number(x.s)||0,dlBlock(x),esc(x.id),WDL[tpDay],esc(x.id),dlArm===x.id?'bad':'ghost',esc(x.id),dlArm===x.id?Tx("Sicher? Löschen"):Tx("Löschen"))).join('');
+  else b=L.map(x=>Tx("<div class=\"item\" style=\"margin-top:8px\"><span class=\"nm\">{0}<small class=\"dim\" style=\"display:block;font-weight:400\">{1} Übungen · {2} Sätze</small></span></div>{3}<div class=\"acts\" style=\"margin:4px 0 2px\"><button class=\"btn ok sm\" data-act=\"dl-load\" data-id=\"{4}\">In {5} laden</button><button class=\"btn ghost sm\" data-act=\"rn-open\" data-k=\"dl\" data-id=\"{6}\">Umbenennen</button><button class=\"btn {7} sm\" data-act=\"dl-del\" data-id=\"{8}\">{9}</button></div>",esc(x.n),Number(x.c)||0,Number(x.s)||0,dlBlock(x),esc(x.id),wdL(tpDay),esc(x.id),dlArm===x.id?'bad':'ghost',esc(x.id),dlArm===x.id?Tx("Sicher? Löschen"):Tx("Löschen"))).join('');
   modal({title:Tx("Gespeicherte Tage"),nobtn:true,body:Tx("{0}<div class=\"acts\" style=\"margin-top:12px\"><button class=\"btn ghost\" data-act=\"modal-ok\">Schließen</button></div>",b)});
 }
 function dlApply(id){
@@ -4319,7 +4359,7 @@ function pbBlankAsk(){
 }
 function doBlank(keep){
   if(keep&&S.tp&&S.tp.days.some(isTrain)){const nm=plDefName();libSave(nm,planPack(S.tp,nm))}
-  S.tp=blankPlan();S.tpHide=false;tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=wdToday();
+  S.tp=blankPlan();S.tpHide=false;tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=tpIdxOf(dayKey());
   syncTraining();save();toast(Tx("Leerer Plan bereit. Wähle einen Tag und starte dein Training."));
 }
 /* ---------- v52: Erinnerungen ---------- */
@@ -4486,7 +4526,7 @@ function sesBuild(d){
   })};
 }
 function sesOpen(){
-  const d=S.tp&&S.tp.days[wdToday()];
+  const d=S.tp&&S.tp.days[tpIdxOf(dayKey())];
   if(!isTrain(d)){toast(Tx("Heute ist kein Trainingstag"));return}
   const q=S.quests.find(x=>x.type==='gym'&&x.day===dayKey());
   if(q&&q.done){toast(Tx("Das Training für heute ist schon erledigt"));return}
@@ -4610,7 +4650,7 @@ function sesFinish(direct){
   const q=dfi?null:S.quests.find(x=>x.type==='gym'&&!x.done);
   let xp,vol=0,sets=0,prs=[];
   if(direct){
-    const d=S.tp&&S.tp.days[wdToday()];
+    const d=S.tp&&S.tp.days[tpIdxOf(dayKey())];
     if(!q||!isTrain(d))return;
     xp=Math.round(dayStats(d).xp*0.6);
     S.tlog=(S.tlog||[]).concat([{d:dayKey(),n:d.n,f:d.f,sets:0,vol:0,xp,direct:1}]).slice(-120);
@@ -5307,7 +5347,7 @@ function obFinishOld(){
     S.name=(ob.name||'').trim()||Tx("Spieler");S.cls=clsOk(ob.cls,1)?ob.cls:'';
     S.quests=qs;S.started=true;S.unl={};S.unlQ=[];S.lastDay=dayKey();S.sys={day:S.lastDay,q:genSys(),st:'open'};S.prem=null;S.pmPick=BETA?0:1;S.coachPick=1;
   }
-  if(!S.tp&&!S.tpHide){try{S.tp=genPlan(tpDefaults());tpd=null;tpDay=wdToday();syncTraining()}catch(e){}}
+  if(!S.tp&&!S.tpHide){try{S.tp=genPlan(tpDefaults());tpd=null;tpDay=tpIdxOf(dayKey());syncTraining()}catch(e){}}
   ensureLive();ob=null;obRender();save();render();
   if(file&&!redo)setAvatar(file);
   toast(redo?Tx("Quests aktualisiert"):Tx("Dein Training und dein Wochenplan sind bereit"));
@@ -5629,14 +5669,14 @@ function achSection(){
 const protLeft=()=>2-((S.prot&&S.prot.w===weekStart())?S.prot.n:0);
 function protectedMiss(k){
   if(!S.tp)return false;
-  const d=S.tp.days[wdOf(k)];
+  const d=S.tp.days[tpIdxOf(k)];
   if(!d||isTrain(d))return false;
   const w=addDays(k,-wdOf(k));
   if(!S.prot||S.prot.w!==w)S.prot={w,n:0};
   if(S.prot.n>=2)return false;
   S.prot.n++;return true;
 }
-const restShield=()=>{const d=S.tp&&S.tp.days[wdToday()];return !!(d&&!isTrain(d)&&protLeft()>0)};
+const restShield=()=>{const d=S.tp&&S.tp.days[tpIdxOf(dayKey())];return !!(d&&!isTrain(d)&&protLeft()>0)};
 /* Erinnerung als Kalender-Eintrag */
 function icsBuild(t){
   const BY=['MO','TU','WE','TH','FR','SA','SU'];
@@ -5959,6 +5999,7 @@ function gFormHtml(){
 function gReadForm(){if(typeof gForm!=='object')return;const v=id=>{const e=document.getElementById(id);return e?e.value:null};const n=v('gn');if(n==null)return;gForm.v={n,s:v('gs'),t:v('gt'),u:v('gu')}}
 function viewGoals(){
   const G=S.goals||[];
+  if(!G.length&&gForm)return gFormHtml();
   if(!G.length&&!gForm)return '<section class="win gl-intro"><div class="gl-ih">'+gIco('up',30)+'</div><h2>'+Tx("Dein Ziel. Dein Weg.")+'</h2><p>'+Tx("Setz dir ein Ziel mit einer Zahl. Trag ab und zu deinen Wert ein und sieh, wie du näher kommst. Erreichst du es, gibt es 150 XP und 100 Gold.")+'</p><div class="gl-tpl">'+GTPL.map(x=>'<button type="button" data-act="goal-tpl" data-id="'+x.k+'">'+gIco(x.ic,24)+'<span>'+x.n+'</span></button>').join('')+'</div></section>';
   const main=G.find(g=>g.id===S.goalMain)||G[0];
   let h=goalHero(main)+G.filter(g=>g!==main).map(goalMini).join('');
@@ -6040,7 +6081,7 @@ function muDetail(st){
   const sets=Math.round(muAvg(p)*10)/10;
   let h=Tx("<section class=\"win\" id=\"mm-det\"><div class=\"sub\"><div><div class=\"lbl\">Muskel</div><h2>{0}</h2></div><span class=\"mmb l{1}\">{2}</span></div><p class=\"dim\" style=\"font-size:13.5px;margin:4px 0 10px\">{3}: <b style=\"color:var(--fg)\">{4} Sätze</b>. Ziel: {5} bis {6} Sätze pro Woche.</p>",MU[k],lv,MU_LV[lv],mPer==='w'?Tx("Diese Woche"):Tx("Im Schnitt pro Woche (4 Wochen)"),String(sets).replace('.',DS),MU_REC[k][0],MU_REC[k][1]);
   h+=Tx("<div class=\"lbl\">Trainiert mit</div>{0}",dl.length?'<div class="mml">'+dl.map(r=>Tx("<div><span>{0}{1}</span><b>{2} Sätze</b><small>zuletzt {3}</small></div>",esc(r.e.n),r.pw<1?' <small>(nebenbei)</small>':'',r.n,muD(r.last))).join('')+'</div>':Tx("<p class=\"dim\" style=\"margin:6px 0 10px\">{0} noch keine Übung für diesen Muskel.</p>",mPer==='w'?Tx("Diese Woche"):Tx("In den letzten 4 Wochen")));
-  const sg=muSug(k,st.det),dq=dqToday(),dd=S.tp&&S.tp.days[wdToday()],tr=isTrain(dd);
+  const sg=muSug(k,st.det),dq=dqToday(),dd=S.tp&&S.tp.days[tpIdxOf(dayKey())],tr=isTrain(dd);
   if(sg.length){
     h+=Tx("<div class=\"lbl\" style=\"margin-top:12px\">Übungen für {0}</div><div class=\"mms\">{1}</div>{2}",MU[k],sg.map(e=>{
       const inT=!!(tr&&dd.ex.some(x=>x.e===e.id));
@@ -6299,7 +6340,7 @@ function cleanSection(){
   const rows=[0,1].map(r=>({r,list:bulkList(r)})).filter(x=>x.list.length>1);
   if(!rows.length)return '';
   const left=disLeft();
-  return Tx("<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Aufräumen</div><h2>Gefährten auflösen</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:8px\">Gefährten außerhalb des Teams kannst du auflösen. Das bringt ein paar Gold, höchstens {0} G pro Tag. Heute noch möglich: {1} G. Sie zählen sonst zu 40 % zu deiner Stärke.</p>{2}</section>",DIS_CAP,left,rows.map(x=>{const g=Math.min(x.list.reduce((a,s)=>a+disVal(s),0),left),key='b'+x.r;return '<div class="item"><span class="nm">'+x.list.length+' × '+SRAR[x.r].n+'</span><span class="chip">+'+g+' G</span><button class="btn '+(disArm===key?'bad':'ghost')+' sm" data-act="sh-bulk" data-id="'+x.r+'">'+(disArm===key?Tx("Sicher?"):Tx("Alle auflösen"))+'</button></div>'}).join(''));
+  return Tx("<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Aufräumen</div><h2>Gefährten auflösen</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:8px\">Überzählige Gefährten kannst du auflösen. Ihre Karten verschwinden dann aus deiner Sammlung. Das bringt ein paar Gold, höchstens {0} G pro Tag. Heute noch möglich: {1} G.</p>{2}</section>",DIS_CAP,left,rows.map(x=>{const g=Math.min(x.list.reduce((a,s)=>a+disVal(s),0),left),key='b'+x.r;return '<div class="item"><span class="nm">'+x.list.length+' × '+SRAR[x.r].n+'</span><span class="chip">+'+g+' G</span><button class="btn '+(disArm===key?'bad':'ghost')+' sm" data-act="sh-bulk" data-id="'+x.r+'">'+(disArm===key?Tx("Sicher?"):Tx("Alle auflösen"))+'</button></div>'}).join(''));
 }
 const SR_W=[[80,18,2,0],[60,32,7,1],[40,40,17,3],[25,40,28,7],[10,35,40,15],[0,25,45,30]];
 const SMAXLV=20,TEAM_MAX=3;
@@ -6499,8 +6540,6 @@ function reviewCard(){
 function viewShadows(){
   const k=S.totalDone%SHADOW_EVERY,tm=teamList(),all=S.shadows.slice().sort((a,b)=>b.r-a.r||b.lv-a.lv),ids=new Set(tm.map(s=>s.id));
   let h=Tx("<section class=\"win vio\">{0}<div class=\"sub\"><div><div class=\"lbl\" style=\"color:var(--violet)\">Deine Truppe</div><h2>{1} Gefährten{2}</h2></div><span class=\"qp\">Stärke {3}</span></div><div class=\"row\" style=\"justify-content:space-between;font-family:var(--f-d);letter-spacing:.08em;font-size:13px;margin-bottom:3px\"><span class=\"dim\">Nächste Rekrutierung</span><span class=\"num\">{4} / {5}</span></div><div class=\"bar vio\"><i style=\"width:{6}%\"></i></div><p class=\"dim\" style=\"font-size:13px;margin:8px 0 0\">Alle {7} Quests rekrutierst du einen Gefährten, sein Typ folgt der Quest. Im Dungeon kannst du besiegte Gegner für dich gewinnen.</p></section>",scene('shadows'),S.shadows.length,helpBtn('schatten'),fmtN(shadowPow()),k,SHADOW_EVERY,k/SHADOW_EVERY*100,SHADOW_EVERY);
-  h+=Tx("<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Dein Team</div><h2>{0} / {1}</h2></div></div>{2}<p class=\"dim\" style=\"font-size:13px;margin-top:10px\">Gefährten außerhalb des Teams helfen mit 40 % ihrer Stärke.</p></section>",tm.length,TEAM_MAX,tm.length?'<div class="steam">'+tm.map(s=>cardHtml(s,{extra:Tx("<button class=\"btn ghost sm\" data-act=\"sh-team\" data-id=\"{0}\">Entlassen</button>",s.id)})).join('')+'</div>':Tx("<div class=\"empty\">Dein Team ist leer. Wähle unten bis zu {0} Gefährten. Sie kämpfen im Dungeon mit und sammeln Erfahrung, wenn du Quests schaffst.</div>",TEAM_MAX));
-  h+=Tx("<section class=\"win\"><div class=\"sub\"><div class=\"lbl\">Typen</div></div><div class=\"tychart\">{0}<span class=\"tyc\" style=\"--tc:{1}\">Kraft</span></div><p class=\"dim\" style=\"font-size:13px;margin-top:8px\">Jeder Typ schlägt den nächsten: 1,5× Schaden. Gegen den vorherigen sind es 0,7×. Das zählt gegen Gegner im Dungeon.</p></section>",STK.map((t,i)=>'<span class="tyc" style="--tc:'+STYPE[t].c+'">'+STYPE[t].n+'</span><i>›</i>').join(''),STYPE.kraft.c);
   h+=expSection()+fuseSection();
   h+=cleanSection();
   h+=Tx("<section class=\"win\"><div class=\"sub\"><div class=\"lbl\">Sammlung</div><span class=\"qp\">sortiert nach Seltenheit</span></div>{0}</section>",all.length?'<div class="sgrid2">'+all.map(s=>cardHtml(s,{extra:shBtn(s,ids)})).join('')+'</div>':Tx("<div class=\"empty\">Noch keine Gefährten. Schließe Quests ab oder besiege Gegner im Dungeon.</div>"));
@@ -6527,7 +6566,7 @@ function unitSel(f){
 const DAYSALL=[0,1,2,3,4,5,6];
 const dOn=(q,k)=>{const d=q.days;return !Array.isArray(d)||!d.length||d.length>=7||d.includes(wdOf(k||dayKey()))};
 const dailyOn=k=>S.quests.filter(q=>q.type==='daily'&&dOn(q,k));
-const isRestDate=k=>{const d=S.tp&&S.tp.days&&S.tp.days[wdOf(k||dayKey())];return !!(d&&!isTrain(d))};
+const isRestDate=k=>{const d=S.tp&&S.tp.days&&S.tp.days[tpIdxOf(k||dayKey())];return !!(d&&!isTrain(d))};
 const isSportQ=q=>q.type==='daily'&&(q.stat==='str'||q.stat==='vit');
 const optQ=(q,k)=>isRestDate(k)&&isSportQ(q);
 const reqDaily=k=>dailyOn(k).filter(q=>!optQ(q,k));
@@ -7224,20 +7263,20 @@ function expCollect(sid){
   return true;
 }
 function expSection(){
-  const slots=expSlots(),ex=(S.exp||[]).filter(e=>S.shadows.some(s=>s.id===e.id)),busy=new Set(ex.map(e=>e.id)),tm=new Set(S.team||[]);
-  const free=S.shadows.filter(s=>!busy.has(s.id)&&!tm.has(s.id)).sort((a,b)=>b.r-a.r||b.lv-a.lv);
-  let h=Tx("<section id=\"exp\" class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Expeditionen</div><h2>{0} / {1} unterwegs</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:8px\">Schicke Gefährten aus der Reserve los. Sie bringen Gold und Erfahrung, manchmal auch einen Trank oder Schlüssel. Weitere Plätze ab 6 und 12 Gefährten.</p>",ex.length,slots);
+  const slots=expSlots(),ex=(S.exp||[]).filter(e=>S.shadows.some(s=>s.id===e.id)),busy=new Set(ex.map(e=>e.id));
+  const free=S.shadows.filter(s=>!busy.has(s.id)).sort((a,b)=>b.r-a.r||b.lv-a.lv);
+  let h=Tx("<section id=\"exp\" class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Expeditionen</div><h2>{0} / {1} unterwegs</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:8px\">Schicke Gefährten los. Sie bringen Gold und Erfahrung, manchmal auch einen Schlüssel für den Dungeon. Unterwegs fehlen ihre Karten in deinem Deck. Weitere Plätze ab 6 und 12 Gefährten.</p>",ex.length,slots);
   h+=ex.map(e=>{const s=S.shadows.find(x=>x.id===e.id),left=expLeft(e);return '<div class="item"><span class="nm">'+esc(s.name)+' <span class="dim">'+STYPE[s.t].n+'</span></span><span class="chip'+(left>0?'':' sys')+'">'+(left>0?Tx("noch {0}",fmtLeft(left)):Tx("zurück"))+'</span>'+(left>0?'':Tx("<button class=\"btn ok sm\" data-act=\"exp-get\" data-id=\"{0}\">Abholen</button>",s.id))+'</div>'}).join('');
   if(ex.length<slots){
     h+=free.length?Tx("<div class=\"acts\" style=\"margin-top:10px\"><select id=\"expSh\" aria-label=\"Gefährten wählen\" style=\"flex:1 1 150px\">{0}</select>{1}</div>",free.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' · '+SRAR[s.r].n+' Lv '+s.lv+'</option>').join(''),EXP_H.map(x=>Tx("<button class=\"btn sm\" data-act=\"exp-go\" data-id=\"{0}\">{1} Std.</button>",x,x)).join(''))
-      :Tx("<div class=\"empty\" style=\"margin-top:8px\">Alle Gefährten sind im Team oder unterwegs. Nur Gefährten außerhalb des Teams können losziehen.</div>");
+      :Tx("<div class=\"empty\" style=\"margin-top:8px\">Alle Gefährten sind unterwegs.</div>");
   }
   return h+'</section>';
 }
 function shBtn(s,ids){
   if((S.exp||[]).some(e=>e.id===s.id))return Tx("<button class=\"btn ghost sm\" disabled>Unterwegs</button>");
   const dg=Math.min(disVal(s),disLeft());
-  return '<button class="btn '+(ids.has(s.id)?'ghost':'ok')+' sm" data-act="sh-team" data-id="'+s.id+'">'+(ids.has(s.id)?Tx("Im Team"):Tx("Ins Team"))+'</button>'+
+  return '<span class="shdk">'+(cbDeckIds().some(x=>x==='s:'+s.id||x==='m:'+s.id)?Tx("Im Deck"):Tx("Nicht im Deck"))+'</span>'+
    (s.r>=4?'':'<button class="btn '+(disArm===s.id?'bad':'ghost')+' sm" data-act="sh-dis" data-id="'+s.id+'">'+(disArm===s.id?Tx("Sicher? +{0} G",dg):Tx("Auflösen"))+'</button>');
 }
 
@@ -8249,6 +8288,9 @@ async function askPlan(){
 
 /* ---------- render ---------- */
 function getProfile(){return autoProfile()}
+function skNote(){
+  return '<p class="dim" style="font-size:13.5px;margin:0 0 8px">'+Tx("Deine Fähigkeiten sind jetzt Karten für den Dungeon. Mit jedem neuen Level kommt eine dazu. Du legst sie unter Kampf → Deck in dein Deck.")+'</p>'+SKILLS.map(k=>{const on=S.level>=k.lv,c={k:'sk_'+k.id,r:2},T=CB_T[c.k],d=cbVal(c,'d'),t=[];if(d)t.push(Tx("{0} Schaden",d));if(T.dg)t.push(Tx("Weicht dem nächsten Angriff aus"));if(T.hpp)t.push(Tx("Heilt {0} % Leben",T.hpp));if(T.stn)t.push(Tx("Gegner setzt aus"));return '<div class="skr'+(on?'':' lock')+'"><img alt="" src="'+T.art+'"><span class="nm">'+esc(T.n)+'<small>'+t.join(' · ')+'</small></span><span class="sken">'+T.c+'</span><span class="qp">'+(on?Tx("Karte"):Tx("ab LV {0}",k.lv))+'</span></div>'}).join('');
+}
 function clsCard(){
   const n=getProfile().klasse,f=CLS_FX[n];if(!f){const sp=CLS_ALL.sp;return '<div class="clsc"><div class="skill kc"><span class="nm"><span>'+esc(sp.n)+'</span></span><span class="qp">'+Tx("{0} Energie · Wartezeit {1}",skMp(sp),sp.cd)+'</span><span class="dim" style="flex-basis:100%;font-size:13px">'+Tx("Spezialangriff im Dungeon: {0}",esc(sp.d))+'</span></div></div>'}
   const ls=clsLines(n),sp=f.sp;
@@ -8419,7 +8461,7 @@ function viewStatus(){
   const st=STATS.map(([k,l])=>Tx("<div class=\"stat\"><span class=\"nm\">{0}<span>{1}</span></span><div class=\"bar\"><i style=\"width:{2}%\"></i></div><span class=\"num v\">{3}</span>{4}</div><div class=\"qp\" style=\"margin:-4px 0 4px;font-size:12px\">{5} · Stufe {6} · nächste Stufe {7} / {8} · erarbeitet {9} XP</div>",gico('stat-'+k),l,Math.min(100,(S.prog[k]||0)/statNeed(S.stats[k])*100),S.stats[k],S.free>0?Tx("<button class=\"btn sm\" data-act=\"stat\" data-id=\"{0}\" aria-label=\"{1} erhöhen\">+</button>",k,l):'<span></span>',HINT[k],S.stats[k],S.prog[k]||0,statNeed(S.stats[k]),Math.round((S.sx&&S.sx[k])||0))).join('');
   const r=rankOf(S.level),p=pStats(),pf=getProfile();
   const sk=SKILLS.map(k=>'<div class="skill '+(S.level>=k.lv?'':'lock')+'"><span class="nm">'+gico('skill-'+k.id)+'<span>'+esc(k.name)+'</span></span><span class="qp">'+(S.level>=k.lv?skMp(k)+' MP':Tx("ab LV {0}",k.lv))+'</span><span class="dim" style="flex-basis:100%;font-size:13px">'+esc(k.desc)+'</span></div>').join('');
-  return stSplit(Tx("<section class=\"win hall\" style=\"--sbg:url(img/ui-status.webp)\"><div class=\"sub\"><div><div class=\"lbl\">Status-Fenster</div><h2>{0}</h2></div>{1}</div><div class=\"char\">{2}<div class=\"info\">{3}{4}<div class=\"acts\"><button class=\"btn sm\" data-act=\"photo\">{5}</button>{6}</div></div></div></section>{7}<section id=\"stat-pts\" class=\"win\"><div class=\"sub\"><div class=\"lbl\">Werte{8}</div></div>{9}<div class=\"kv\" style=\"margin:12px 0\"><div><span class=\"lbl\">Rang</span><span class=\"num\">{10}</span></div><div><span class=\"lbl\">Level</span><span class=\"num\">{11}</span></div><div><span class=\"lbl\">Lebenspunkte</span><span class=\"num\">{12}</span></div><div><span class=\"lbl\">Mana</span><span class=\"num\">{13}</span></div><div><span class=\"lbl\">Angriff</span><span class=\"num\">{14}</span></div><div><span class=\"lbl\">Verteidigung</span><span class=\"num\">{15}</span></div></div>{16}<p class=\"dim\" style=\"margin:8px 0 0;font-size:13px\">Jede Fähigkeit hat ihren eigenen Balken und wächst nur durch Quests, die sie stärken. Insgesamt erarbeitet: <b>{17} XP</b>. Alle zwei Level steigen zusätzlich alle Werte um 1.</p></section>\u0001{18}{19}\u0002{20}{21}\u0003\u0004<section class=\"win vio\"><div class=\"sub\"><div class=\"lbl\" style=\"color:var(--violet)\">Fähigkeiten</div></div>{22}{23}</section>\u0005{24}<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Daten</div><h2>Datenschutz und Konto</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:10px\">Deine Körperdaten bleiben nur auf diesem Gerät. Dein Charakter und dein Arena-Profil liegen auf dem Server, wenn du online spielst. Name und Profilbild sehen andere Spieler, nimm am besten einen Spitznamen. Step Up: SOLO ist ein Spiel und keine medizinische Beratung. Alle Werte sind grobe Richtwerte. Bei Vorerkrankungen, Beschwerden oder Unsicherheit sprich vor dem Training mit einer Ärztin oder einem Arzt. Trainiere im Rahmen deiner Möglichkeiten und höre bei Schmerzen auf.</p><div class=\"acts\" style=\"flex-wrap:wrap\"><a class=\"btn ghost\" href=\"datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutz</a><a class=\"btn ghost\" href=\"impressum.html\" target=\"_blank\" rel=\"noopener\">Impressum</a><a class=\"btn ghost\" href=\"agb.html\" target=\"_blank\" rel=\"noopener\">Nutzungsbedingungen</a></div><div class=\"acts\" style=\"margin-top:10px\"><button class=\"btn bad\" data-act=\"acc-del\">Konto und alle Daten löschen</button></div></section><section class=\"win\"><div class=\"sub\"><div class=\"lbl\">Einstellungen</div></div><div class=\"grid\"><label class=\"f\">Name<input type=\"text\" id=\"setName\" maxlength=\"30\" value=\"{25}\"></label><div class=\"f wide dim\" style=\"font-size:13px\">Strafen legt das System fest. Sie wechseln und werden mit deinem Level härter.</div><div class=\"f wide\"><span>Sprache / Language</span><div class=\"pick\"><button type=\"button\" data-act=\"lang\" data-id=\"de\">Deutsch</button><button type=\"button\" data-act=\"lang\" data-id=\"en\">English</button></div></div><div class=\"f wide\"><span>Tagesquests</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"auto-ask\" style=\"width:20px;height:20px\"{28}><span class=\"nm dim\" style=\"font-weight:400\">Quests vom System: abwechslungsreich nach Fragebogen, ohne eigene Quests</span></label></div><div class=\"f wide\"><span>Kampf-Effekte</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"vib\" style=\"width:20px;height:20px\"{29}><span class=\"nm dim\" style=\"font-weight:400\">Vibration bei Treffern</span></label><label class=\"item\" style=\"cursor:pointer\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"snd\" style=\"width:20px;height:20px\"{30}><span class=\"nm dim\" style=\"font-weight:400\">Kampf-Töne</span></label></div><div class=\"f wide dim\" style=\"font-size:13px\">Spitzname und Beschreibung erstellt das System aus deinem Foto und deinem Level. Rahmen und Farbe richten sich nach deinem Rang.</div></div><div class=\"acts\" style=\"margin-top:12px\"><button class=\"btn ok\" data-act=\"settings\">Speichern</button><span class=\"sp\"></span><button class=\"btn {31} sm\" data-act=\"reset\">{32}</button></div><p class=\"dim\" style=\"font-size:12px;margin-top:10px\">Step Up: SOLO {33}</p></section>",esc(S.name),S.free>0?Tx("<span class=\"lbl\" style=\"color:var(--warn)\">Freie Punkte: {0}</span>",S.free):'',avatarHtml('big',S.avatar,r,S.name,S.aura),pf?'<div class="num cname" style="font-size:22px">'+clsIco(pf.klasse)+'<span>'+esc(pf.klasse)+'</span></div>'+(pf.spitzname?'<div class="lbl">„'+esc(pf.spitzname)+'“</div>':'')+'<div class="lore">'+esc(pf.lore)+'</div>':'<div class="dim">'+(S.avatar?Tx("Noch kein Profil."):Tx("Lade ein Foto hoch, damit das System deinen Charakter erstellt."))+'</div>',aiMsg?'<div class="think">'+esc(aiMsg)+'</div>':'',S.avatar?Tx("Foto ändern"):Tx("Foto wählen"),S.avatar&&samp&&sampImg?Tx("<button class=\"btn vio sm\" data-act=\"profile\">Profil neu erzeugen</button>"):'',rankSection(),helpBtn('skill'),radar(),r,S.level,p.hp,p.mp,Math.round(p.atk),Math.round(p.def),st,Math.round(skillSum()),recSection(),achSection(),bodySection(),profSection(),clsCard(),sk,online?(acct.guest
+  return stSplit(Tx("<section class=\"win hall\" style=\"--sbg:url(img/ui-status.webp)\"><div class=\"sub\"><div><div class=\"lbl\">Status-Fenster</div><h2>{0}</h2></div>{1}</div><div class=\"char\">{2}<div class=\"info\">{3}{4}<div class=\"acts\"><button class=\"btn sm\" data-act=\"photo\">{5}</button>{6}</div></div></div></section>{7}<section id=\"stat-pts\" class=\"win\"><div class=\"sub\"><div class=\"lbl\">Werte{8}</div></div>{9}<div class=\"kv\" style=\"margin:12px 0\"><div><span class=\"lbl\">Rang</span><span class=\"num\">{10}</span></div><div><span class=\"lbl\">Level</span><span class=\"num\">{11}</span></div><div><span class=\"lbl\">Lebenspunkte</span><span class=\"num\">{12}</span></div><div><span class=\"lbl\">Mana</span><span class=\"num\">{13}</span></div><div><span class=\"lbl\">Angriff</span><span class=\"num\">{14}</span></div><div><span class=\"lbl\">Verteidigung</span><span class=\"num\">{15}</span></div></div>{16}<p class=\"dim\" style=\"margin:8px 0 0;font-size:13px\">Jede Fähigkeit hat ihren eigenen Balken und wächst nur durch Quests, die sie stärken. Insgesamt erarbeitet: <b>{17} XP</b>. Alle zwei Level steigen zusätzlich alle Werte um 1.</p></section>\u0001{18}{19}\u0002{20}{21}\u0003\u0004<section class=\"win vio\"><div class=\"sub\"><div class=\"lbl\" style=\"color:var(--violet)\">Fähigkeiten</div></div>{22}{23}</section>\u0005{24}<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Daten</div><h2>Datenschutz und Konto</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:10px\">Deine Körperdaten bleiben nur auf diesem Gerät. Dein Charakter und dein Arena-Profil liegen auf dem Server, wenn du online spielst. Name und Profilbild sehen andere Spieler, nimm am besten einen Spitznamen. Step Up: SOLO ist ein Spiel und keine medizinische Beratung. Alle Werte sind grobe Richtwerte. Bei Vorerkrankungen, Beschwerden oder Unsicherheit sprich vor dem Training mit einer Ärztin oder einem Arzt. Trainiere im Rahmen deiner Möglichkeiten und höre bei Schmerzen auf.</p><div class=\"acts\" style=\"flex-wrap:wrap\"><a class=\"btn ghost\" href=\"datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutz</a><a class=\"btn ghost\" href=\"impressum.html\" target=\"_blank\" rel=\"noopener\">Impressum</a><a class=\"btn ghost\" href=\"agb.html\" target=\"_blank\" rel=\"noopener\">Nutzungsbedingungen</a></div><div class=\"acts\" style=\"margin-top:10px\"><button class=\"btn bad\" data-act=\"acc-del\">Konto und alle Daten löschen</button></div></section><section class=\"win\"><div class=\"sub\"><div class=\"lbl\">Einstellungen</div></div><div class=\"grid\"><label class=\"f\">Name<input type=\"text\" id=\"setName\" maxlength=\"30\" value=\"{25}\"></label><div class=\"f wide dim\" style=\"font-size:13px\">Strafen legt das System fest. Sie wechseln und werden mit deinem Level härter.</div><div class=\"f wide\"><span>Sprache / Language</span><div class=\"pick\"><button type=\"button\" data-act=\"lang\" data-id=\"de\">Deutsch</button><button type=\"button\" data-act=\"lang\" data-id=\"en\">English</button></div></div><div class=\"f wide\"><span>Tagesquests</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"auto-ask\" style=\"width:20px;height:20px\"{28}><span class=\"nm dim\" style=\"font-weight:400\">Quests vom System: abwechslungsreich nach Fragebogen, ohne eigene Quests</span></label></div><div class=\"f wide\"><span>Kampf-Effekte</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"vib\" style=\"width:20px;height:20px\"{29}><span class=\"nm dim\" style=\"font-weight:400\">Vibration bei Treffern</span></label><label class=\"item\" style=\"cursor:pointer\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"snd\" style=\"width:20px;height:20px\"{30}><span class=\"nm dim\" style=\"font-weight:400\">Kampf-Töne</span></label></div><div class=\"f wide dim\" style=\"font-size:13px\">Spitzname und Beschreibung erstellt das System aus deinem Foto und deinem Level. Rahmen und Farbe richten sich nach deinem Rang.</div></div><div class=\"acts\" style=\"margin-top:12px\"><button class=\"btn ok\" data-act=\"settings\">Speichern</button><span class=\"sp\"></span><button class=\"btn {31} sm\" data-act=\"reset\">{32}</button></div><p class=\"dim\" style=\"font-size:12px;margin-top:10px\">Step Up: SOLO {33}</p></section>",esc(S.name),S.free>0?Tx("<span class=\"lbl\" style=\"color:var(--warn)\">Freie Punkte: {0}</span>",S.free):'',avatarHtml('big',S.avatar,r,S.name,S.aura),pf?'<div class="num cname" style="font-size:22px">'+clsIco(pf.klasse)+'<span>'+esc(pf.klasse)+'</span></div>'+(pf.spitzname?'<div class="lbl">„'+esc(pf.spitzname)+'“</div>':'')+'<div class="lore">'+esc(pf.lore)+'</div>':'<div class="dim">'+(S.avatar?Tx("Noch kein Profil."):Tx("Lade ein Foto hoch, damit das System deinen Charakter erstellt."))+'</div>',aiMsg?'<div class="think">'+esc(aiMsg)+'</div>':'',S.avatar?Tx("Foto ändern"):Tx("Foto wählen"),S.avatar&&samp&&sampImg?Tx("<button class=\"btn vio sm\" data-act=\"profile\">Profil neu erzeugen</button>"):'',rankSection(),helpBtn('skill'),radar(),r,S.level,p.hp,p.mp,Math.round(p.atk),Math.round(p.def),st,Math.round(skillSum()),recSection(),achSection(),bodySection(),profSection(),'',skNote(),online?(acct.guest
      ?Tx("<section class=\"win gold\"><div class=\"sub\"><div><div class=\"lbl\" style=\"color:var(--warn)\">Konto</div><h2>Charakter sichern</h2></div></div><p class=\"dim\" style=\"margin-bottom:10px\">Du spielst als Gast. Ohne Konto ist dein Charakter weg, wenn du den Browser wechselst oder die Browserdaten löschst. Mit E-Mail und Passwort findest du ihn überall wieder.</p><div class=\"grid\"><label class=\"f\">E-Mail<input type=\"text\" id=\"accMail\" autocomplete=\"email\" inputmode=\"email\" autocapitalize=\"off\"></label><label class=\"f\">Passwort<input type=\"password\" id=\"accPw\" autocomplete=\"new-password\"></label></div><div class=\"acts\" style=\"margin-top:12px\"><button class=\"btn ok\" data-act=\"acc-upgrade\">Konto anlegen</button></div></section>")
      :Tx("<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Konto</div><h2>Angemeldet</h2></div></div><p class=\"dim\" style=\"margin-bottom:10px;overflow-wrap:anywhere\">{0}</p><div class=\"acts\"><button class=\"btn ghost\" data-act=\"pw-change\">Passwort ändern</button><button class=\"btn ghost\" data-act=\"acc-out\">Abmelden</button></div></section>",esc(acct.email))):accOff(),esc(S.name),CLASSES.map(c=>'<button type="button" class="cl '+(pf.klasse===c[0]?'on':'')+'"'+(c[1]>S.level?' disabled':'')+' data-act="setcls" data-id="'+c[0]+'">'+clsIco(c[0])+'<span>'+c[0]+'</span>'+(c[1]>1?'<small>'+(c[1]>S.level?Tx("ab LV {0}",c[1]):Tx("freigeschaltet"))+'</small>':'')+'</button>').join(''),clsInfo(pf.klasse),S.auto?' checked':'',S.fx&&S.fx.vib===false?'':' checked',S.fx&&S.fx.snd===true?' checked':'',penArmed?'bad':'ghost',penArmed?Tx("Alles löschen. Sicher?"):Tx("Neu beginnen"),APP_V));
 }
@@ -9049,6 +9091,7 @@ document.addEventListener('click',e=>{
     case 'tps-eq':tog(tpDraft().eq,id);break;
     case 'tps-days':{const d=tpDraft();d.days=Number(id);d.split=recSplit(d);d.vr=recVar(d);break}
     case 'tps-time':tpDraft().time=Number(id);break;
+    case 'tps-cyc':{const d=tpDraft();if(id==='0')d.cyc=null;else{const p=id.split('-').map(Number);d.cyc={on:p[0],off:p[1],st:dayKey()}}break}
     case 'tps-lvl':{const d=tpDraft();d.level=id;d.split=recSplit(d);d.vr=recVar(d);break}
     case 'tps-foc':{const d=tpDraft();if(!FOCN[id])break;d.foc=id;if(id==='mus'&&!(d.mg&&d.mg.length))d.mg=(recFoc(d).mg||[]).slice();d.split=recSplit(d);d.vr=recVar(d);break}
     case 'tps-mg':{const d=tpDraft();if(!MG[id])break;d.mg=d.mg||[];const i=d.mg.indexOf(id);if(i>=0)d.mg.splice(i,1);else{if(d.mg.length>=2)d.mg.shift();d.mg.push(id)}d.vr=recVar(d);break}
@@ -9057,19 +9100,19 @@ document.addEventListener('click',e=>{
     case 'tp-setopen':tpSetOpen=!tpSetOpen;tpd=null;break;
     case 'tp-gen':{
       if(S.tp&&tpArm!=='gen'){tpArm='gen';break}
-      S.tp=genPlan(tpDraft());tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=wdToday();
+      S.tp=genPlan(tpDraft());tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=tpIdxOf(dayKey());
       syncTraining();save();toast(Tx("Plan erstellt"));break;
     }
     case 'help':{const hp=HELP[id];if(hp)modal({title:hp[0],body:'<p>'+esc(hp[1])+'</p>',btn:Tx("Verstanden")});return}
     case 'wk-toggle':wkOpen=!wkOpen;break;
     case 'go-konto':tab='status';stSub='konto';form=null;profId=null;break;
-    case 'tp-quick':{S.tp=genPlan(tpDefaults());S.tpHide=false;tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=wdToday();syncTraining();save();toast(Tx("Plan erstellt. Du kannst ihn im Tab Training ändern."));break}
+    case 'tp-quick':{S.tp=genPlan(tpDefaults());S.tpHide=false;tpd=null;tpArm=null;tpSetOpen=false;tpOpenEx=null;tpFocus=false;tpDay=tpIdxOf(dayKey());syncTraining();save();toast(Tx("Plan erstellt. Du kannst ihn im Tab Training ändern."));break}
     case 'ses-open':sesOpen();return;
     case 'def-open':sesOpenDef();return;
     case 'def-go':tab='quests';jump='defc';form=null;break;
     case 'mu-today':{
       const e=exOf(id);if(!e)return;
-      const d=S.tp&&S.tp.days[wdToday()],gq=S.quests.find(x=>x.type==='gym'&&x.day===dayKey());
+      const d=S.tp&&S.tp.days[tpIdxOf(dayKey())],gq=S.quests.find(x=>x.type==='gym'&&x.day===dayKey());
       if(!isTrain(d)){toast(Tx("Heute ist Ruhetag."));return}
       if(gq&&gq.done){toast(Tx("Das Training von heute ist schon erledigt."));return}
       if(S.ses&&S.ses.kind){toast(Tx("Beende zuerst die Schwächen-Quest"));return}
@@ -9157,6 +9200,7 @@ document.addEventListener('click',e=>{
       return;
     }
     case 'cal-day':calSel=id;break;
+    case 'ai-test':S.aiTest=1;save();aiRender();return;
     case 'goal-new':gForm=gForm?false:{tp:'',dl:0};break;
     case 'goal-tpl':gReadForm();{const prev=typeof gForm==='object'?gForm:null;gForm={tp:id,dl:prev?prev.dl:0};if(prev&&prev.tp&&prev.tp!==id)gForm.v=null;else if(prev)gForm.v=prev.v}break;
     case 'goal-dl':gReadForm();if(typeof gForm==='object')gForm.dl=Number(id)||0;break;
@@ -9250,7 +9294,7 @@ if(S.started&&S.sys.st==='none'){S.sys={day:dayKey(),q:genSys(),st:'open'}}
 if(S.started){wkRoll();rollover();syncTraining();ensureLive();save()}
 if(S.started&&S.seenV!==APP_V&&!navigator.webdriver){
   S.seenV=APP_V;save();
-  modal({title:Tx("Neu in {0}",APP_V),btn:Tx("Los geht’s"),body:Tx("<ul style=\"text-align:left;padding-left:18px;margin:6px 0;font-size:15px;line-height:1.5\"><li><b>Dungeon mit Karten:</b> Der Kartenkampf ersetzt den alten Dungeon. Wähle Rang und Schwierigkeit (Normal, Schwer, Albtraum), stelle dein eigenes Deck zusammen und behalte für jeden Endboss eine Karte. Karten tippst du an, um sie gross anzusehen, gespielt wird mit „Spielen“ oder nach oben wischen.</li><li><b>Neu gestaltet:</b> Ziele mit Fortschrittsring, Zieldatum und Kurve, ein klarerer Kalender und ein neuer Monatsrückblick. Rang S braucht jetzt auch bei vollem Einsatz etwa ein Jahr, pro Tag gibt es ein Erfahrungslimit. Training an 7 Tagen ist möglich.</li><li><b>Eigene Kampffigur:</b> Im Kartenkampf kämpft jetzt eine bewegte Figur. Wähle eine von 6 Figuren und eine Farbe. Neue Farben schaltest du mit höherem Rang frei.</li><li><b>Beschwörungen:</b> Seltene Gefährten ab Diamant werden im Kartenkampf beschworen, bleiben auf dem Feld und kämpfen jede Runde mit. Alle anderen Gefährten erscheinen kurz bei ihrem Angriff.</li><li><b>Kartenkampf (Test):</b> Im Dungeon gibt es jetzt einen Kampf mit Karten: 3 Gegner und ein Boss. Deine Gefährten im Team werden zu Karten. Probier es aus und sag uns, wie es sich anfühlt.</li><li><b>Ohne Klassen:</b> Krieger, Magier und Co. sind weg. Deinen Stil bestimmen Trainer, Rang und Werte. Im Dungeon hat jeder den Spezialangriff Kraftstoß. Im Monatsrückblick stehen jetzt auch deine Rekorde.</li><li><b>Monatsrückblick als PDF:</b> Trainings, Steigerungen, Werte und Rang auf einer A4-Seite. Teilen per Mail oder in Dateien sichern. Dein Trainer meldet sich, wenn er fertig ist, und fragt jetzt auch nach.</li><li><b>KI-Trainer (Test):</b> Unten rechts öffnest du den Chat mit deinem Trainer. Er schlägt dir Quests und Pläne vor, erinnert dich an deine Trainingstage und feiert neue Rekorde. Noch im Testmodus, gratis.</li><li><b>Neuer Fragebogen:</b> Eine Frage pro Bildschirm, mit Drehrad für Größe und Gewicht, Trainingstagen, Erinnerung und Trainer-Wahl. Den 7-Tage-Test startest du jetzt selbst.</li><li><b>Schnellerer Aufstieg:</b> Wer jeden Tag durchzieht, erreicht Rang S in etwa einem Jahr. Dein Level bleibt, du steigst ab jetzt schneller.</li><li><b>Heute aufgeräumt:</b> Quests sind kompakte Zeilen. Ein Tipp auf die Zeile zeigt Menge, Timer, Ändern und Löschen. Erledigte Quests klappen zusammen.</li><li><b>Freunde:</b> Der Tab Arena heißt jetzt Freunde.</li><li><b>Neue Spieler:</b> Dungeon, Gefährten und Freunde öffnen sich mit dem Level, jeweils mit kurzer Erklärung. Was du schon hast, bleibt offen.</li></ul>")});
+  modal({title:Tx("Neu in {0}",APP_V),btn:Tx("Los geht’s"),body:Tx("<ul style=\"text-align:left;padding-left:18px;margin:6px 0;font-size:15px;line-height:1.5\"><li><b>Neu in v71:</b> Fähigkeiten sind jetzt Karten im Dungeon, neue Karten wie Langfinger, Wirbelklinge und Kampfschrei, Trainings-Rhythmus fortlaufend (z. B. 2 Tage an, 1 Pause), Ziele direkt aus Vorlagen anlegen, Kampffiguren mit besser sitzenden Waffen und Armen.</li><li><b>Dungeon mit Karten:</b> Der Kartenkampf ersetzt den alten Dungeon. Wähle Rang und Schwierigkeit (Normal, Schwer, Albtraum), stelle dein eigenes Deck zusammen und behalte für jeden Endboss eine Karte. Karten tippst du an, um sie gross anzusehen, gespielt wird mit „Spielen“ oder nach oben wischen.</li><li><b>Neu gestaltet:</b> Ziele mit Fortschrittsring, Zieldatum und Kurve, ein klarerer Kalender und ein neuer Monatsrückblick. Rang S braucht jetzt auch bei vollem Einsatz etwa ein Jahr, pro Tag gibt es ein Erfahrungslimit. Training an 7 Tagen ist möglich.</li><li><b>Eigene Kampffigur:</b> Im Kartenkampf kämpft jetzt eine bewegte Figur. Wähle eine von 6 Figuren und eine Farbe. Neue Farben schaltest du mit höherem Rang frei.</li><li><b>Beschwörungen:</b> Seltene Gefährten ab Diamant werden im Kartenkampf beschworen, bleiben auf dem Feld und kämpfen jede Runde mit. Alle anderen Gefährten erscheinen kurz bei ihrem Angriff.</li><li><b>Kartenkampf (Test):</b> Im Dungeon gibt es jetzt einen Kampf mit Karten: 3 Gegner und ein Boss. Deine Gefährten im Team werden zu Karten. Probier es aus und sag uns, wie es sich anfühlt.</li><li><b>Ohne Klassen:</b> Krieger, Magier und Co. sind weg. Deinen Stil bestimmen Trainer, Rang und Werte. Im Dungeon hat jeder den Spezialangriff Kraftstoß. Im Monatsrückblick stehen jetzt auch deine Rekorde.</li><li><b>Monatsrückblick als PDF:</b> Trainings, Steigerungen, Werte und Rang auf einer A4-Seite. Teilen per Mail oder in Dateien sichern. Dein Trainer meldet sich, wenn er fertig ist, und fragt jetzt auch nach.</li><li><b>KI-Trainer (Test):</b> Unten rechts öffnest du den Chat mit deinem Trainer. Er schlägt dir Quests und Pläne vor, erinnert dich an deine Trainingstage und feiert neue Rekorde. Noch im Testmodus, gratis.</li><li><b>Neuer Fragebogen:</b> Eine Frage pro Bildschirm, mit Drehrad für Größe und Gewicht, Trainingstagen, Erinnerung und Trainer-Wahl. Den 7-Tage-Test startest du jetzt selbst.</li><li><b>Schnellerer Aufstieg:</b> Wer jeden Tag durchzieht, erreicht Rang S in etwa einem Jahr. Dein Level bleibt, du steigst ab jetzt schneller.</li><li><b>Heute aufgeräumt:</b> Quests sind kompakte Zeilen. Ein Tipp auf die Zeile zeigt Menge, Timer, Ändern und Löschen. Erledigte Quests klappen zusammen.</li><li><b>Freunde:</b> Der Tab Arena heißt jetzt Freunde.</li><li><b>Neue Spieler:</b> Dungeon, Gefährten und Freunde öffnen sich mit dem Level, jeweils mit kurzer Erklärung. Was du schon hast, bleibt offen.</li></ul>")});
 }
 if(S.started&&!S.terms&&!navigator.webdriver&&!window.__noTermsAsk){
   modal({title:Tx("Nutzungsbedingungen"),nobtn:true,body:Tx("<p>Wir haben Nutzungsbedingungen ergänzt. Sie regeln unter anderem Verhalten in der Arena, Premium und Haftung. Bitte lies sie und stimme zu, um weiterzuspielen.</p><p style=\"margin:10px 0\"><a href=\"{0}\" target=\"_blank\" rel=\"noopener\">Nutzungsbedingungen lesen</a></p><div class=\"btnrow\"><button class=\"btn ok\" data-act=\"terms-ok\">Akzeptieren</button></div>",termsHref())});
