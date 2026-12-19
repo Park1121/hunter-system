@@ -1882,6 +1882,30 @@ h2.gl-fh{margin:0 0 4px}
 .plr .nm small{display:block;font-weight:400;color:var(--dim);font-size:12.5px}
 .plr .plb{display:flex;flex-wrap:wrap;gap:6px}
 .pfoot{font-size:12px;color:var(--dim);line-height:1.45;margin:4px 6px 18px;text-align:center}
+
+.obph{display:flex;align-items:center;gap:10px;margin-top:8px;cursor:pointer}
+.obph small{font-size:12.5px}
+#aifab{width:48px;height:48px;right:12px}
+#main{padding-bottom:84px}
+#myCode{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;resize:none;height:46px;font-size:13px}
+.cbpot{margin-left:auto;margin-right:6px;padding:6px 9px!important;font-size:12px!important;white-space:nowrap;flex:none}
+.cbinfo small{white-space:nowrap}
+.kacc{display:grid;gap:8px;margin-bottom:12px}
+.kd{border:1px solid var(--line);border-radius:16px;background:#0b1230cc;overflow:hidden}
+.kd.on{border-color:var(--line2)}
+.kdh{display:flex;width:100%;align-items:center;gap:10px;padding:13px 16px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.kdh span{flex:1;display:grid;gap:1px}
+.kdh small{font-size:11.5px;color:var(--dim)}
+.kdh b{font-family:var(--f-d);font-size:18px;letter-spacing:.03em;font-weight:600}
+.kdh i{font-style:normal;font-size:22px;color:var(--dim);width:22px;text-align:center}
+.kdb>section.win{margin:0;border:0;border-radius:0;background:none;box-shadow:none;padding-top:0}
+.kdb>section.win>.sub:first-child{display:none}
+.skg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.skt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.skt img{width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;border:1px solid #6aa0ff55}
+.skt b{font-size:11px;line-height:1.15;font-weight:600}
+.skt small{font-size:10.5px;color:#7ff0c8}
+.skt.lock{opacity:.5}.skt.lock img{filter:grayscale(1)}.skt.lock small{color:var(--dim)}
 </style>
 </head>
 <body>
@@ -2047,7 +2071,7 @@ const CLS_K={'Krieger':'krieger','Dauerläufer':'dauerlaeufer','Schattenläufer'
 const gico=(f,sz)=>'<img class="gi" alt="" loading="lazy" src="img/'+f+'.webp"'+(sz?' style="--gs:'+sz+'px"':'')+' onerror="this.remove()">';
 const clsIco=(n,sz)=>CLS_K[n]?gico('class-'+CLS_K[n],sz):'';
 /* ---------- v23j: Verborgene Ränge S+ und S★ ---------- */
-const APP_V='v73';
+const APP_V='v74';
 const SPR=[{r:'S+',n:Tx("Herrscher"),d:100,c:'#ffd36b'},{r:'S★',n:Tx("Monster"),d:365,c:'#ff7ad9'}];
 const SP_TXT=[Tx("Hundert Tage ohne eine Lücke. Wenige erreichen die Schwelle, noch weniger treten hindurch. Das System erkennt dich als Herrscher an."),Tx("Ein ganzes Jahr, Tag für Tag. Das System kennt keinen Höheren. Du bist das Monster.")];
 const SEAL_C=['#d98c4a','#cfd8ff','#ffd36b','#7be7ff'];
@@ -2183,6 +2207,7 @@ function migrate(){
     const L0=Math.max(1,Math.floor(Number(S.level))||1),o0=Math.round((100+(L0-1)*50)*(S.xk===3?0.6:S.xk===2?1.1:2.5)),n0=need(L0);
     S.xp=Math.max(0,Math.min(n0-1,Math.round((Number(S.xp)||0)*n0/o0)));S.xk=4;ch=true}
   if(S.xk===4){const L1=Math.max(1,Math.floor(Number(S.level))||1),o1=Math.round(100+(L1-1)*21.7),n1=need(L1);S.xp=Math.max(0,Math.min(n1-1,Math.round((Number(S.xp)||0)*n1/o1)));S.xk=5;ch=true}
+  if(S.xk===5){const L2=Math.max(1,Math.floor(Number(S.level))||1),o2=Math.round(3.6*(100+(L2-1)*21.7)),n2=need(L2);S.xp=Math.max(0,Math.min(n2-1,Math.round((Number(S.xp)||0)*n2/o2)));S.xk=6;ch=true}
   if(S.xe!==1){
     const CHQ={wadenheben:'db',step_up:'db',russian:'db',schraegbank:'bb'};
     if(S.tp&&Array.isArray(S.tp.days)){
@@ -2551,6 +2576,7 @@ function pickEx(f,set){
   }
   if(fo==='str'&&out.length<3)return pickEx(f,Object.assign({},set,{foc:'bal'}));
   if(fo==='aes')out.forEach(x=>{const e=EXM[x.e];if(e.m==='kg')x.r=e.t==='i'?12:10});
+  if(set.level==='anf')out.forEach(x=>{const e=EXM[x.e];if(!e)return;if(e.m==='km')x.r=Math.max(1,Math.round(x.r*.4));else if(e.m==='min')x.r=Math.max(5,Math.round(x.r*.7/5)*5)});
   if(fo==='str'){let k=0;out.forEach(x=>{const e=EXM[x.e];if(e.m==='kg'&&e.t==='c'){x.r=k<2?5:6;x.s=set.level==='anf'?(k<2?4:3):(k<2?5:4);k++}})}
   return out;
 }
@@ -3086,13 +3112,13 @@ function cbEnemy(n){
   const R0=S.cb||{},ri=R0.ri!=null?R0.ri:rankIdx(S.level),DF=CB_DF[R0.df||0],boss=n>=3,elite=n===2;
   let mo=pickMon(elite?'elite':'fight',Math.min(5,ri+(elite?1:0)));let name=mo.n,img=mo.img?'img/mon-'+mo.img+'.webp':'img/en-'+mo.id+'.webp',fb=mo.fb?'img/'+mo.fb+'.webp':'',fx=mo.fx||'';
   if(boss){name=BOSSN[ri];img='img/mon-'+RK_MON[ri]+'.webp';fx='';fb=''}
-  const hp=Math.round((boss?82+26*ri:elite?52+16*ri:36+13*ri)*DF.hp*((S.cbN||0)<2?.9:1));
-  return {name,img,fb,fx,hp,max:hp,blk:0,str:0,pois:0,boss,elite,turn:0,atk:Math.round(((boss?10:elite?8:6)+ri*3)*DF.atk),int:null,sh:mo.shadow||'',rec:mo.rec||null};
+  const hp=Math.round((boss?70+21*ri:elite?46+13*ri:32+11*ri)*DF.hp*((S.cbN||0)<2?.9:1));
+  return {name,img,fb,fx,hp,max:hp,blk:0,str:0,pois:0,boss,elite,turn:0,atk:Math.round(((boss?9:elite?7:6)+ri*2.5)*DF.atk),int:null,sh:mo.shadow||'',rec:mo.rec||null};
 }
 function cbIntent(e){const it=cbIntent0(e),R=S.cb;if(R&&R.sum&&R.sum.length&&it.t==='atk'&&Math.random()<.35)it.tg=R.sum[Math.floor(Math.random()*R.sum.length)].id;return it}
 function cbIntent0(e){
   e.turn++;
-  if(e.boss&&e.turn%3===0)return {t:'big',v:Math.round(e.atk*2.2)};
+  if(e.boss&&e.turn%3===0)return {t:'big',v:Math.round(e.atk*1.8)};
   if(e.elite&&e.turn%4===0)return {t:'big',v:Math.round(e.atk*1.8)};
   const r=Math.random();
   if(r<.6||e.turn===1)return {t:'atk',v:e.atk+Math.floor(Math.random()*3)};
@@ -3156,7 +3182,7 @@ function cbCheck(){
     R.st='dying';cbRender();cbAnimOn('#cb-en','die',700);
     setTimeout(()=>{
       if(R.e.boss){R.st='bosscard';figAct('win');const xp=Math.round(DUNGEON_REWARD[RANKS[ri]][0]*DG_XP*DF.rw);R.xp=xp;S.gold+=R.g;grantXP(xp);S.wins=(S.wins||0)+1;if(Math.random()<.4+.1*(R.df||0)){S.keys++;R.key=1}R.offer=cbBossOffer()}
-      else{R.st='reward';R.offer=cbOffer()}
+      else{R.st='reward';{const mx=cbPlayer().max;R.hp=Math.min(mx,R.hp+Math.round(mx*.1))}R.offer=cbOffer()}
       save();cbRender();
     },650);
     return;
@@ -3303,7 +3329,7 @@ function cbRender(){
     '<div class="cbu pl" id="cb-pl"><div class="cbfig hasfig">'+figHtml()+'</div>'+cbBar(R.hp,p.max,R.blk)+(R.str?'<span class="cbtag">▲'+R.str+'</span>':'')+'</div>'+
     '<div class="cbu en'+(e.boss?' boss':'')+(e.hp<=0?' gone':'')+'" id="cb-en">'+(e.hp>0?cbIntHtml(e.int,e):'')+'<div class="cbfig"><img alt="" src="'+e.img+'" style="filter:'+(e.fx||'none')+'" onerror="this.onerror=null;'+(e.fb?'this.src=\''+e.fb+'\'':'this.remove()')+'"></div><div class="cbname">'+esc(e.name)+'</div>'+cbBar(e.hp,e.max,e.blk)+(e.pois?'<span class="cbtag pois">☣'+e.pois+'</span>':'')+(e.str?'<span class="cbtag">▲'+e.str+'</span>':'')+'</div>'+
    '</div>'+
-   (mid||('<div class="cbbot"><div class="cbinfo"><span class="cben" id="cb-en0"><b>'+R.en+'</b>/'+p.en+'</span><small>'+Tx("Stapel {0} · Ablage {1}",R.draw.length,R.disc.length)+'</small><button class="btn ok" data-act="cb-end"'+(cbAnim?' disabled':'')+'>'+Tx("Zug beenden")+'</button></div><div class="cbhand fan" id="cb-hand" style="--n:'+R.hand.length+'">'+R.hand.map((c,k)=>cbCardHtml(c,'data-act="cb-sel" data-id="'+c.id+'"',CB_T[c.k].c>R.en,k,R.hand.length).replace('class="cbc ','class="cbc'+(cbSel===c.id?' selx':'')+' ')).join('')+'</div></div>'+cbPvHtml()));
+   (mid||('<div class="cbbot"><div class="cbinfo"><span class="cben" id="cb-en0"><b>'+R.en+'</b>/'+p.en+'</span><small>'+Tx("Stapel {0} · Ablage {1}",R.draw.length,R.disc.length)+'</small>'+((S.potions||0)>0?'<button class="btn ghost sm cbpot" data-act="cb-pot"'+(cbAnim||R.hp>=p.max?' disabled':'')+' aria-label="'+Tx("Trank trinken, heilt 40 %")+'">'+Tx("Trank")+' ×'+S.potions+'</button>':'')+'<button class="btn ok" data-act="cb-end"'+(cbAnim?' disabled':'')+'>'+Tx("Zug beenden")+'</button></div><div class="cbhand fan" id="cb-hand" style="--n:'+R.hand.length+'">'+R.hand.map((c,k)=>cbCardHtml(c,'data-act="cb-sel" data-id="'+c.id+'"',CB_T[c.k].c>R.en,k,R.hand.length).replace('class="cbc ','class="cbc'+(cbSel===c.id?' selx':'')+' ')).join('')+'</div></div>'+cbPvHtml()));
   cbHandWire();
   if(R.sum)R.sum.forEach(m=>{m.nw=0});
   figStart();
@@ -3382,7 +3408,7 @@ function figBody(){
 function figOpen(){modal({kind:'vio',title:Tx("Deine Kampffigur"),body:'<div id="figm">'+figBody()+'</div>',btn:Tx("Fertig")});setTimeout(figStart,30)}
 function figSet(id){const i=id.indexOf(':'),cat=id.slice(0,i),k=id.slice(i+1);if(!FIG_OPT[cat]||!figOk(cat,k))return;S.fig=Object.assign({},S.fig||{},{[cat]:k});save();const m=document.getElementById('figm');if(m)m.innerHTML=figBody();figStart();vib(8)}
 /* ---------- v58: Freischaltung per Level ---------- */
-const UNL={fight:3,shadows:5,arena:7};
+const UNL={fight:2,shadows:5,arena:7};
 const TAB_F={dungeon:'fight',shop:'fight',shadows:'shadows',arena:'arena'};
 function unlName(k){return k==='fight'?Tx("Dungeon und Shop"):k==='shadows'?Tx("Gefährten"):Tx("Freunde und Duelle")}
 function isUnl(k){if(!k||!UNL[k])return true;if(!S.unl||S.unl===1)return true;return !!S.unl[k]}
@@ -3396,7 +3422,7 @@ function unlCheck(){
   if(ch)save();
 }
 function unlInfo(k){
-  const D={fight:Tx("Im Dungeon kämpfst du mit deinen Werten gegen Gegner. Im Shop gibst du dein Gold aus."),shadows:Tx("Gefährten kämpfen im Dungeon an deiner Seite. Du bekommst sie für Quests und Siege."),arena:Tx("Füge Freunde hinzu, vergleicht eure Ränge und fordert euch zu Duellen heraus.")};
+  const D={fight:Tx("Im Dungeon kämpfst du mit deinen Karten gegen Gegner. Im Shop gibst du dein Gold aus."),shadows:Tx("Gefährten kämpfen im Dungeon an deiner Seite. Du bekommst sie für Quests und Siege."),arena:Tx("Füge Freunde hinzu, vergleicht eure Ränge und fordert euch zu Duellen heraus.")};
   modal({title:Tx("Ab Level {0}",UNL[k]),body:'<p><b>'+unlName(k)+'</b></p><p class="dim">'+D[k]+'</p><p class="dim">'+Tx("Du bist Level {0}. Erledige Quests, um aufzusteigen.",S.level)+'</p>'});
 }
 /* ---------- v37: Rundgang ---------- */
@@ -3408,8 +3434,8 @@ const tMark=()=>{const q=S.quests.filter(x=>x.type==='daily').slice(-1)[0];if(S.
 const tGone=()=>!(S.tour&&S.tour.q&&S.quests.some(x=>x.id===S.tour.q));
 const TOUR=[
  {id:'hiU',sec:'introU',intro:1,m:'encourage',t:()=>Tx("Neu freigeschaltet: {0}. Ich zeige dir kurz, wie es geht.",unlName(S.tour&&S.tour.feat))},
- {id:'hi',sec:'intro',intro:1,m:'encourage',t:Tx("Ich zeige dir in ein paar Minuten alles. Du tippst selbst, ich leuchte dir den Weg.")},
- {id:'hiP',sec:'introP',intro:1,m:'encourage',t:Tx("Training, Muskelanalyse und Monatsbericht sind jetzt frei. Ich zeige dir Training und Muskeln.")},
+ {id:'hi',sec:'intro',intro:1,m:'encourage',t:()=>S.tour&&S.tour.first?Tx("Ich zeige dir kurz das Wichtigste. Du tippst selbst, ich leuchte dir den Weg."):Tx("Ich zeige dir in ein paar Minuten alles. Du tippst selbst, ich leuchte dir den Weg.")},
+ {id:'hiP',sec:'introP',intro:1,m:'encourage',t:()=>S.tour&&S.tour.first?Tx("Das ist dein Training. Ich zeige dir kurz, wie dein Plan funktioniert."):Tx("Training, Muskelanalyse und Monatsbericht sind jetzt frei. Ich zeige dir Training und Muskeln.")},
  {id:'q-tab',sec:'today',sel:tabN(1),skipIf:()=>tab==='quests',t:Tx("Das ist Heute. Hier liegen deine Tagesquests. Tippe auf Heute.")},
  {id:'q-new',sec:'today',sel:'[data-act=newq][data-id=daily]',go:()=>{tab='quests';form=null;render()},t:Tx("Eigene Quest anlegen: Tippe auf Eigene Quest.")},
  {id:'q-name',sec:'today',sel:'#fName',done:()=>{const e=document.getElementById('fName');return !!(e&&e.value.trim().length>0)},t:Tx("Gib einen Namen ein, zum Beispiel Wasser trinken.")},
@@ -3422,6 +3448,7 @@ const TOUR=[
  {id:'q-del4',sec:'today',sel:tQ('del'),done:tGone,skipIf:tGone,t:Tx("Tippe zur Sicherheit noch einmal.")},
  {id:'q-lim',sec:'today',info:1,fr:1,t:Tx("Gratis kannst du fünf eigene Quests haben. Den Rest wählt das System anhand deines Fragebogens.")},
  {id:'q-limp',sec:'today',info:1,pr:1,t:Tx("Du kannst bis zu zehn eigene Quests haben. Den Rest wählt das System anhand deines Fragebogens.")},
+ {id:'nav',sec:'nav',first:1,info:1,sel:'#tabs',t:Tx("Unten liegen Training, Kampf, Spieler und Freunde. Wenn du einen Bereich zum ersten Mal öffnest, zeige ich ihn dir kurz.")},
  {id:'t-tab',sec:'train',sel:tabN(2),skipIf:()=>tab==='plan',t:Tx("Training: dein Wochenplan. Tippe auf Training.")},
  {id:'t-lock',sec:'train',np:1,info:1,t:Tx("Training ist Premium: Plan, Einheiten und Stoppuhr. Mit dem Gratis-Test siehst du alles.")},
  {id:'t-quick',sec:'train',p:1,sel:'[data-act=tp-quick]',skipIf:()=>!!S.tp,t:Tx("Tippe auf Plan erstellen. Die App baut ihn aus deinem Fragebogen.")},
@@ -3440,22 +3467,17 @@ const TOUR=[
  {id:'s-min',sec:'train',p:1,opt:1,ses:1,sel:'[data-act=ses-min]',skipIf:()=>!(S.ses&&sesOn),t:Tx("Minimieren schließt das Fenster. Die Einheit läuft weiter, du kannst sie später fortsetzen. Tippe darauf.")},
  {id:'k-tab',sec:'fight',f:'fight',sel:tabN(3),skipIf:()=>grpOf(tab)==='fight',t:Tx("Kampf: Dungeons, Gefährten und Shop. Tippe auf Kampf.")},
  {id:'k-dg',sec:'fight',f:'fight',sel:'[data-act=sub][data-id=dungeon]',skipIf:()=>tab==='dungeon',t:Tx("Tippe auf Dungeon.")},
- {id:'k-lim',sec:'fight',f:'fight',np:1,info:1,skipIf:()=>!!S.run,t:Tx("Gratis startest du einen Dungeon pro Tag. Premium hebt das Limit auf.")},
- {id:'k-run',sec:'fight',f:'fight',sel:'[data-act=run-start]',skipIf:()=>!!S.run||S.keys<1||dgLimited(),t:Tx("Ein Dungeon kostet einen Schlüssel. Tippe auf den leuchtenden Knopf.")},
- {id:'k-room',sec:'fight',f:'fight',on:()=>{if(S.run&&S.run.doors){S.run.doors[0]='fight';save();render()}},sel:'[data-act=room][data-id="0"]',skipIf:()=>!(S.run&&S.run.doors)||!!B,t:Tx("Wähle die Tür mit dem Kampf.")},
- {id:'k-guard',sec:'fight',f:'fight',sel:'[data-act=battle][data-id=guard]',skipIf:()=>!B,t:Tx("Unter dem Gegner steht sein Plan. Gegen Angriffe hilft Deckung.")},
- {id:'k-atk',sec:'fight',f:'fight',sel:'[data-act=battle][data-id=atk]',skipIf:()=>!B,done:()=>!document.querySelector('[data-act=battle][data-id=atk]'),t:Tx("Jetzt Angriff. Wiederhole es, bis der Gegner fällt.")},
- {id:'k-bend',sec:'fight',f:'fight',sel:'[data-act=battle-end]',skipIf:()=>!B,t:Tx("Tippe auf Weiter.")},
- {id:'k-next',sec:'fight',f:'fight',opt:1,sel:'[data-act=room-next]',skipIf:()=>!S.run,t:Tx("Tippe auf Weiter.")},
- {id:'k-out',sec:'fight',f:'fight',sel:'[data-act=run-out]',skipIf:()=>!S.run,done:()=>!S.run,t:Tx("Du kannst jederzeit aufgeben und behältst die Beute. Tippe auf Rückzug, dann noch einmal zur Bestätigung.")},
- {id:'k-sum',sec:'fight',f:'fight',opt:1,sel:'[data-act=sum-ok]',t:Tx("Das ist deine Beute. Tippe auf Weiter.")},
+ {id:'k-rank',sec:'fight',f:'fight',info:1,sel:()=>{const e=document.querySelector('[data-act=cb-ri]');return e&&e.parentElement},t:Tx("Wähle Rang und Schwierigkeit. Schwerer bringt mehr Beute, kostet aber leichter einen Schlüssel.")},
+ {id:'k-deck',sec:'fight',f:'fight',info:1,sel:'[data-act=dk-open]',t:Tx("Unter Deck stellst du deine Karten zusammen. Tippe dort eine Karte an, um sie groß anzusehen.")},
+ {id:'k-go',sec:'fight',f:'fight',info:1,sel:'[data-act=cb-start]',t:Tx("Ein Lauf kostet einen Schlüssel: drei Gegner und ein Endboss. Im Kampf tippst du eine Karte an und spielst sie mit Spielen. Die Zahl oben links ist deine Energie.")},
  {id:'u-sh',sec:'fight',f:'shadows',sel:tabN(3),skipIf:()=>grpOf(tab)==='fight',t:Tx("Die Gefährten findest du unter Kampf. Tippe auf Kampf.")},
  {id:'k-sh',sec:'fight',f:'shadows',sel:'[data-act=sub][data-id=shadows]',skipIf:()=>tab==='shadows',t:Tx("Jetzt die Gefährten. Tippe darauf.")},
- {id:'k-shi',sec:'fight',f:'shadows',info:1,t:Tx("Quests und besiegte Gegner bringen Gefährten. Bis zu drei kämpfen in deinem Team mit.")},
+ {id:'k-shi',sec:'fight',f:'shadows',info:1,t:Tx("Quests und besiegte Gegner bringen Gefährten. Jeder bringt eigene Karten in dein Deck, ab Diamant kämpft er als Beschwörung mit.")},
  {id:'k-shop',sec:'fight',f:'fight',sel:'[data-act=sub][data-id=shop]',skipIf:()=>tab==='shop',t:Tx("Jetzt der Shop. Tippe darauf.")},
  {id:'k-buy',sec:'fight',f:'fight',on:()=>{const T=S.tour;if(T&&!T.gift){T.gift=1;const n=60-S.gold;if(n>0){S.gold+=n;save();render();toast(Tx("Startgeld von deinem Trainer: +{0} Gold",n))}}},sel:'[data-act=buy][data-id=potion]',t:Tx("Im Shop gibst du Gold aus. Kaufe einen Trank.")},
+ {id:'hiH',sec:'introH',intro:1,m:'encourage',t:Tx("Das ist dein Spieler-Bereich. Ich zeige ihn dir kurz.")},
  {id:'p-tab',sec:['player','muskel'],sel:tabN(4),skipIf:()=>grpOf(tab)==='hero',t:Tx("Spieler: dein Charakter. Tippe auf Spieler.")},
- {id:'p-st',sec:'player',info:1,t:Tx("Hier siehst du Rang, Werte und Fähigkeiten. Jede Quest macht dich stärker.")},
+ {id:'p-st',sec:'player',info:1,t:Tx("Hier siehst du Rang und Werte. Jede Quest macht dich stärker, auch im Kampf: mehr Leben, Energie und Handkarten.")},
  {id:'p-erf',sec:'player',sel:'[data-act=st-sub][data-id=erf]',skipIf:()=>tab!=='status',t:Tx("Tippe auf Erfolge.")},
  {id:'p-erfi',sec:'player',info:1,t:Tx("Erfolge und Titel bekommst du automatisch.")},
  {id:'p-konto',sec:'player',sel:'[data-act=st-sub][data-id=konto]',skipIf:()=>tab!=='status',t:Tx("Tippe auf Konto.")},
@@ -3507,6 +3529,10 @@ function tourCur(){return S.tour&&TOUR.find(x=>x.id===S.tour.id)}
 function tourUse(st){
   const T=S.tour,m=(T&&T.mode)||'F',pr=premOn(),secs=[].concat(st.sec);
   if(st.id==='hiU'||st.id==='endU')return m==='U';
+  if(st.id==='hiH')return m==='H';
+  if(m==='H')return secs.includes('player')||st.id==='end';
+  if(st.first)return m==='F'&&!!T.first;
+  if(m==='F'&&T.first){if(!secs.some(x=>['intro','today','nav','end'].includes(x)))return false;if(['q-sug','q-add','q-del3','q-del4'].includes(st.id))return false}
   if(m==='U'&&st.f!==T.feat)return false;
   if(st.f&&!isUnl(st.f))return false;
   if(st.id==='hi'&&m==='P')return false;
@@ -3527,15 +3553,16 @@ function tourAdv(){
 }
 function tourSubEnd(){
   const T=S.tour;if(!T)return false;
-  if(T.mode!=='U'&&T.mode!=='P')return false;
+  if(T.mode!=='U'&&T.mode!=='P'&&T.mode!=='H')return false;
   if(T.mode==='P')S.tourPD=1;
+  if(T.mode==='H')S.tourHD=1;
   T.st=T.back||'done';T.id=T.backId||'hi';T.mode='F';delete T.feat;delete T.back;delete T.backId;
   save();render();tourHide();return true;
 }
 function tourFinish(){
   const T=S.tour;if(!T)return;
   if(tourSubEnd())return;
-  S.unlQ=[];if(premOn())S.tourPD=1;
+  S.unlQ=[];if(premOn()&&!T.first)S.tourPD=1;
   T.st='done';T.id='hi';if(T.sesFresh&&S.ses&&!S.ses.ex.some(x=>x.sets.some(a=>a.d))){S.ses=null;sesOn=false;sesRender()}if(T.lockSeen&&!premOn())T.pPend=1;
   tab='quests';form=null;save();render();tourHide();
 }
@@ -3608,12 +3635,13 @@ function tourTick2(){
   let T=S.tour;
   if(!T){
     if(!TOUR_AUTO||blocked)return;
-    T=S.tour={st:'run',mode:'F',id:'hi'};coachQ.length=0;coachHide();save();
+    T=S.tour={st:'run',mode:'F',id:'hi',first:1};coachQ.length=0;coachHide();save();
   }
   if(T.st!=='run'&&!blocked&&S.unl!==1){
     const sub=(mode,id,feat)=>{T.back=T.st;T.backId=T.id;T.st='run';T.mode=mode;T.id=id;if(feat)T.feat=feat;T.pPend=0;tourEnt='';tourKey='';coachQ.length=0;coachHide();save()};
     if(S.unlQ&&S.unlQ.length){const f=S.unlQ.shift();if(isUnl(f))sub('U','hiU',f)}
-    else if(premOn()&&!S.tourPD&&T.st!=='later')sub('P','hiP');
+    else if(premOn()&&!S.tourPD&&T.st!=='later'&&(!T.first||tab==='plan'))sub('P','hiP');
+    else if(T.first&&!S.tourHD&&T.st==='done'&&grpOf(tab)==='hero')sub('H','hiH');
   }
   if(T.st!=='run'||blocked){tourHide();return}
   let st=tourCur();
@@ -5162,7 +5190,7 @@ const obBodyStep=()=>Tx("{0}<p class=\"ob-note\">Die Taille misst du auf Höhe d
 
 
 /* ---------- v59: Fragebogen neu ---------- */
-const OB_ALL=['hi','name','goal','focus','level','sex','born','height','weight','act','place','time','freq','days','role','limits','coach','test','build','result','curve','story','oath','pay'];
+const OB_ALL=['hi','story','name','goal','focus','level','sex','born','height','weight','act','place','time','freq','days','role','limits','coach','test','build','result','curve','oath','pay'];
 const OB_BODY=['born','height','weight','act'];
 const OB_STORY=[
  ['ob-story1','ui-intro',Tx("Jeden Tag dasselbe"),Tx("Du weißt, was du ändern willst. Aber der Alltag gewinnt immer wieder.")],
@@ -5404,7 +5432,7 @@ function obStepX(){
 function obStepOld(){
   const s=ob.step;
   if(s===0)return Tx("<div class=\"scene m ob-sc\"><img alt=\"\" src=\"img/ui-intro.webp\" style=\"object-position:50% 62%\" onerror=\"this.parentNode.remove()\"></div>{0}<p class=\"ob-lead\">Step Up: SOLO macht aus deinem Alltag ein Spiel. Du trainierst und erledigst Aufgaben im echten Leben, das System belohnt dich dafür.</p><div class=\"ob-feat\"><div class=\"of\">{1}<span><b>Tägliche Quests</b><small>Übungen, Lernen und Gewohnheiten. Das System stellt sie passend zu dir zusammen.</small></span></div><div class=\"of\">{2}<span><b>Level, Rang und Kämpfe</b><small>Jede Quest bringt Erfahrung. Mit Schlüsseln öffnest du Dungeons und kämpfst gegen Monster.</small></span></div><div class=\"of\">{3}<span><b>Freunde und Rekorde</b><small>Vergleiche deine Bestwerte mit Freunden und fordere sie zum Duell heraus.</small></span></div></div><p class=\"ob-note\">Die nächsten Fragen dauern etwa zwei Minuten. Danach stellt das System deine ersten Quests zusammen.</p><p class=\"ob-note\">Step Up: SOLO ist ein Spiel und keine medizinische Beratung. Alle Werte sind grobe Richtwerte. Bei Vorerkrankungen, Beschwerden oder Unsicherheit sprich vor dem Training mit einer Ärztin oder einem Arzt. Trainiere im Rahmen deiner Möglichkeiten und höre bei Schmerzen auf. Mehr dazu in der <a href=\"datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutzerklärung</a> und im <a href=\"impressum.html\" target=\"_blank\" rel=\"noopener\">Impressum</a>.</p>{4}",obHead(Tx("Spieler gefunden"),Tx("The System for your daily Quests")),qico('weights',46),gico('skill-blade',44),gico('class-paladin',44),obAgree());
-  if(s===1)return Tx("{0}<label class=\"f\">Dein Name<input type=\"text\" id=\"ob-name\" maxlength=\"30\" value=\"{1}\" placeholder=\"Spieler\" autocomplete=\"nickname\"></label><label class=\"f\" style=\"margin-top:12px\">Foto für deinen Charakter (optional)<input type=\"file\" id=\"ob-photo\" accept=\"image/*\" class=\"ob-file\">{2}</label>",obHead(Tx("Dein Profil"),Tx("So sehen dich andere in der Arena.")),esc(ob.name),ob.file?Tx("<small style=\"color:var(--ok)\">Gewählt: {0}</small>",esc(ob.file.name)):'',CLASSES.filter(c=>c[1]<=1).map(c=>'<button type="button" class="cl'+(ob.cls===c[0]?' on':'')+'" data-act="ob-cls" data-id="'+c[0]+'" aria-pressed="'+(ob.cls===c[0])+'">'+clsIco(c[0])+'<span>'+c[0]+'</span></button>').join(''),ob.cls?clsInfo(ob.cls):Tx("<div class=\"dim clsi\">Jede Klasse gibt kleine Boni und eine Spezialfähigkeit im Dungeon. Du kannst sie später ändern.</div>"));
+  if(s===1)return Tx("{0}<label class=\"f\">Dein Name<input type=\"text\" id=\"ob-name\" maxlength=\"30\" value=\"{1}\" placeholder=\"Spieler\" autocomplete=\"nickname\"></label><div class=\"f\" style=\"margin-top:14px\">Foto für deinen Charakter (optional)<label class=\"obph\"><input type=\"file\" id=\"ob-photo\" accept=\"image/*\" hidden><span class=\"btn ghost sm\">Foto wählen</span>{2}</label></div>",obHead(Tx("Dein Profil"),Tx("So sehen dich andere in der Arena.")),esc(ob.name),ob.file?Tx("<small style=\"color:var(--ok)\">Gewählt: {0}</small>",esc(ob.file.name)):'',CLASSES.filter(c=>c[1]<=1).map(c=>'<button type="button" class="cl'+(ob.cls===c[0]?' on':'')+'" data-act="ob-cls" data-id="'+c[0]+'" aria-pressed="'+(ob.cls===c[0])+'">'+clsIco(c[0])+'<span>'+c[0]+'</span></button>').join(''),ob.cls?clsInfo(ob.cls):Tx("<div class=\"dim clsi\">Jede Klasse gibt kleine Boni und eine Spezialfähigkeit im Dungeon. Du kannst sie später ändern.</div>"));
   if(s===2)return obBodyStep();
   if(s===3)return obHead(Tx("Was willst du erreichen?"),Tx("Wähle bis zu drei Ziele. Das System gewichtet deine Quests danach."))+
     '<div class="oc-list">'+GOALS.map(g=>obCard('ob-goal',g.k,ob.goals.includes(g.k),ico2(g.ic,42),g.n,g.d)).join('')+'</div>';
@@ -5661,7 +5689,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const clampN=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const XP_K=0.6,DG_XP=0.4;
-const need=l=>Math.round(3.6*(100+(l-1)*21.7));
+const need=l=>Math.round(2*(100+(l-1)*21.7));
 const xpDayCap=()=>400+4*S.level;
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.dataset.fb)return;const s0=t.getAttribute('src')||'';if(/^img\//.test(s0)){t.dataset.fb='1';e.stopImmediatePropagation();t.src=s0.split('/').pop()}},true);
 const statNeed=v=>8+Math.floor(v/5);
@@ -6348,10 +6376,30 @@ function viewVerlauf(){
   const T=[['kal',Tx("Kalender")],['train',Tx("Training")],['muskel',Tx("Muskeln")],['ziele',Tx("Ziele")]];
   return scene(vSub==='ziele'?'ziele':'verlauf','vbn','50% 40%')+'<div class="seg c4" role="tablist" style="margin-bottom:12px">'+T.map(([k,l])=>'<button role="tab" aria-selected="'+(vSub===k)+'" data-act="v-sub" data-id="'+k+'">'+l+'</button>').join('')+'</div>'+({kal:viewKalender,train:viewTrain,muskel:(premOn()?viewMuskel:()=>lockView('muskel')),ziele:viewGoals})[vSub]();
 }
+/* Konto als aufklappbare Liste */
+let kOpen='';
+function kAcc(h){
+  const out=[];let i=0;
+  while(i<h.length){
+    const a=h.indexOf('<section',i);
+    if(a<0){out.push(h.slice(i));break}
+    if(a>i)out.push(h.slice(i,a));
+    let d=0,j=a;
+    while(j<h.length){const o=h.indexOf('<section',j+1),c=h.indexOf('</section>',j+1);if(c<0){j=h.length;break}if(o>=0&&o<c){d++;j=o}else{if(d===0){j=c+10;break}d--;j=c}}
+    out.push(h.slice(a,j));i=j;
+  }
+  return '<div class="kacc">'+out.map(x=>{
+    if(!x.startsWith('<section'))return x;
+    const tt=(x.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)||[])[1],lb=(x.match(/<div class="lbl"[^>]*>([\s\S]*?)<\/div>/)||[])[1];
+    if(!tt&&!lb)return x;
+    const strip=v=>String(v||'').replace(/<[^>]+>/g,'').trim(),key=strip(lb)+'|'+strip(tt),on=kOpen===key;
+    return '<div class="kd'+(on?' on':'')+'"><button type="button" class="kdh" data-act="kd" data-id="'+esc(key)+'" aria-expanded="'+on+'"><span><small>'+esc(strip(lb))+'</small><b>'+esc(strip(tt)||strip(lb))+'</b></span><i aria-hidden="true">'+(on?'–':'+')+'</i></button>'+(on?'<div class="kdb">'+x+'</div>':'')+'</div>';
+  }).join('')+'</div>';
+}
 /* Status in Unterreiter */
 function stSplit(str){
   const p=str.split(/[\u0001-\u0005]/),T=[['ueber',Tx("Profil")],['erf',Tx("Erfolge")],['konto',Tx("Konto")]];
-  const body={ueber:p[0]+p[4],erf:p[1],konto:betaSection()+premSection()+coachSection()+remsSection()+tourSection()+p[2]+p[5]+backupSection()+guideSection()}[stSub]||p[0];
+  const body={ueber:p[0]+p[4],erf:p[1],konto:betaSection()+kAcc(premSection()+coachSection()+remsSection()+tourSection()+p[2]+p[5]+backupSection()+guideSection())}[stSub]||p[0];
   return '<div class="seg c3" role="tablist" style="margin-bottom:12px">'+T.map(([k,l])=>'<button role="tab" aria-selected="'+(stSub===k)+'" data-act="st-sub" data-id="'+k+'">'+l+'</button>').join('')+'</div>'+(stSub==='erf'?scene('erfolge','vbn','50% 45%'):'')+body;
 }
 
@@ -6643,7 +6691,7 @@ function reviewCard(){
 /* Gefährten-Ansicht */
 function viewShadows(){
   const k=S.totalDone%SHADOW_EVERY,tm=teamList(),all=S.shadows.slice().sort((a,b)=>b.r-a.r||b.lv-a.lv),ids=new Set(tm.map(s=>s.id));
-  let h=Tx("<section class=\"win vio\">{0}<div class=\"sub\"><div><div class=\"lbl\" style=\"color:var(--violet)\">Deine Truppe</div><h2>{1} Gefährten{2}</h2></div><span class=\"qp\">Stärke {3}</span></div><div class=\"row\" style=\"justify-content:space-between;font-family:var(--f-d);letter-spacing:.08em;font-size:13px;margin-bottom:3px\"><span class=\"dim\">Nächste Rekrutierung</span><span class=\"num\">{4} / {5}</span></div><div class=\"bar vio\"><i style=\"width:{6}%\"></i></div><p class=\"dim\" style=\"font-size:13px;margin:8px 0 0\">Alle {7} Quests rekrutierst du einen Gefährten, sein Typ folgt der Quest. Im Dungeon kannst du besiegte Gegner für dich gewinnen.</p></section>",scene('shadows'),S.shadows.length,helpBtn('schatten'),fmtN(shadowPow()),k,SHADOW_EVERY,k/SHADOW_EVERY*100,SHADOW_EVERY);
+  let h=Tx("<section class=\"win vio\">{0}<div class=\"sub\"><div><div class=\"lbl\" style=\"color:var(--violet)\">Deine Truppe</div><h2>{1} Gefährten{2}</h2></div></div><div class=\"row\" style=\"justify-content:space-between;font-family:var(--f-d);letter-spacing:.08em;font-size:13px;margin-bottom:3px\"><span class=\"dim\">Nächste Rekrutierung</span><span class=\"num\">{4} / {5}</span></div><div class=\"bar vio\"><i style=\"width:{6}%\"></i></div><p class=\"dim\" style=\"font-size:13px;margin:8px 0 0\">Alle {7} Quests rekrutierst du einen Gefährten, sein Typ folgt der Quest. Im Dungeon kannst du besiegte Gegner für dich gewinnen.</p></section>",scene('shadows'),S.shadows.length,helpBtn('schatten'),fmtN(shadowPow()),k,SHADOW_EVERY,k/SHADOW_EVERY*100,SHADOW_EVERY);
   h+=expSection()+fuseSection();
   h+=cleanSection();
   h+=Tx("<section class=\"win\"><div class=\"sub\"><div class=\"lbl\">Sammlung</div><span class=\"qp\">sortiert nach Seltenheit</span></div>{0}</section>",all.length?'<div class="sgrid2">'+all.map(s=>cardHtml(s,{extra:shBtn(s,ids)})).join('')+'</div>':Tx("<div class=\"empty\">Noch keine Gefährten. Schließe Quests ab oder besiege Gegner im Dungeon.</div>"));
@@ -6797,7 +6845,7 @@ function stepList(){
    [Tx("Erste Quest abschließen"),S.totalDone>=1,null],
    [Tx("Fragebogen beantworten"),!!S.prof,['onb-start','']],
    [Tx("Trainingsplan ansehen"),!!S.tp||!!S.tpHide,['tab','plan']],
-   [Tx("Im Kampf-Tab einen Dungeon-Lauf starten"),(S.wins||0)>0,['tab','dungeon']]];
+   isUnl('fight')?[Tx("Im Kampf-Tab einen Dungeon-Lauf starten"),(S.wins||0)>0||(S.cbN||0)>0,['tab','dungeon']]:[Tx("Level {0} erreichen, dann öffnet sich der Kampf",UNL.fight),S.level>=UNL.fight,null]];
   if(online&&acct&&acct.guest)L.push([Tx("Konto anlegen, damit nichts verloren geht"),false,['go-konto','']]);
   return L;
 }
@@ -7373,7 +7421,7 @@ function expSection(){
   h+=ex.map(e=>{const s=S.shadows.find(x=>x.id===e.id),left=expLeft(e);return '<div class="item"><span class="nm">'+esc(s.name)+' <span class="dim">'+STYPE[s.t].n+'</span></span><span class="chip'+(left>0?'':' sys')+'">'+(left>0?Tx("noch {0}",fmtLeft(left)):Tx("zurück"))+'</span>'+(left>0?'':Tx("<button class=\"btn ok sm\" data-act=\"exp-get\" data-id=\"{0}\">Abholen</button>",s.id))+'</div>'}).join('');
   if(ex.length<slots){
     h+=free.length?Tx("<div class=\"acts\" style=\"margin-top:10px\"><select id=\"expSh\" aria-label=\"Gefährten wählen\" style=\"flex:1 1 150px\">{0}</select>{1}</div>",free.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' · '+SRAR[s.r].n+' Lv '+s.lv+'</option>').join(''),EXP_H.map(x=>Tx("<button class=\"btn sm\" data-act=\"exp-go\" data-id=\"{0}\">{1} Std.</button>",x,x)).join(''))
-      :Tx("<div class=\"empty\" style=\"margin-top:8px\">Alle Gefährten sind unterwegs.</div>");
+      :'<div class="empty" style="margin-top:8px">'+(S.shadows.length?Tx("Alle Gefährten sind unterwegs."):Tx("Du hast noch keine Gefährten. Sie kommen durch Quests und besiegte Gegner."))+'</div>';
   }
   return h+'</section>';
 }
@@ -8027,8 +8075,8 @@ let tab='quests',form=null,armed=null,penArmed=false,B=null,aiMsg='',planOpen=fa
 const mq=[];let modalOpen=false;
 
 function toast(msg){
-  const t=document.getElementById('toast');const d=document.createElement('div');d.textContent=msg;t.appendChild(d);
-  setTimeout(()=>d.remove(),2600);
+  const t=document.getElementById('toast');if([...t.children].some(x=>x.textContent===msg))return;while(t.children.length>=2)t.firstChild.remove();const d=document.createElement('div');d.textContent=msg;t.appendChild(d);
+  setTimeout(()=>d.remove(),2400);
 }
 function modal(m){mq.push(m);if(!modalOpen)nextModal()}
 function nextModal(){
@@ -8393,7 +8441,7 @@ async function askPlan(){
 /* ---------- render ---------- */
 function getProfile(){return autoProfile()}
 function skNote(){
-  return '<p class="dim" style="font-size:13.5px;margin:0 0 8px">'+Tx("Deine Fähigkeiten sind jetzt Karten für den Dungeon. Mit jedem neuen Level kommt eine dazu. Du legst sie unter Kampf → Deck in dein Deck.")+'</p>'+SKILLS.map(k=>{const on=S.level>=k.lv,c={k:'sk_'+k.id,r:2},T=CB_T[c.k],d=cbVal(c,'d'),t=[];if(d)t.push(Tx("{0} Schaden",d));if(T.dg)t.push(Tx("Weicht dem nächsten Angriff aus"));if(T.hpp)t.push(Tx("Heilt {0} % Leben",T.hpp));if(T.stn)t.push(Tx("Gegner setzt aus"));return '<div class="skr'+(on?'':' lock')+'"><img alt="" src="'+T.art+'"><span class="nm">'+esc(T.n)+'<small>'+t.join(' · ')+'</small></span><span class="sken">'+T.c+'</span><span class="qp">'+(on?Tx("Karte"):Tx("ab LV {0}",k.lv))+'</span></div>'}).join('');
+  return '<div class="skg">'+SKILLS.map(k=>{const on=S.level>=k.lv,T=CB_T['sk_'+k.id];return '<div class="skt'+(on?'':' lock')+'" title="'+esc(T.n)+'"><img alt="" src="'+T.art+'"><b>'+esc(T.n)+'</b><small>'+(on?Tx("Karte"):Tx("ab LV {0}",k.lv))+'</small></div>'}).join('')+'</div><p class="dim" style="font-size:12.5px;margin:10px 0 0">'+Tx("Freigeschaltete Fähigkeiten legst du unter Kampf → Deck in dein Deck.")+'</p>';
 }
 function clsCard(){
   const n=getProfile().klasse,f=CLS_FX[n];if(!f){const sp=CLS_ALL.sp;return '<div class="clsc"><div class="skill kc"><span class="nm"><span>'+esc(sp.n)+'</span></span><span class="qp">'+Tx("{0} Energie · Wartezeit {1}",skMp(sp),sp.cd)+'</span><span class="dim" style="flex-basis:100%;font-size:13px">'+Tx("Spezialangriff im Dungeon: {0}",esc(sp.d))+'</span></div></div>'}
@@ -8562,10 +8610,10 @@ function radar(){
 }
 function viewStatus(){
   const mx=Math.max(50,...Object.values(S.stats));
-  const st=STATS.map(([k,l])=>Tx("<div class=\"stat\"><span class=\"nm\">{0}<span>{1}</span></span><div class=\"bar\"><i style=\"width:{2}%\"></i></div><span class=\"num v\">{3}</span>{4}</div><div class=\"qp\" style=\"margin:-4px 0 4px;font-size:12px\">{5} · Stufe {6} · nächste Stufe {7} / {8} · erarbeitet {9} XP</div>",gico('stat-'+k),l,Math.min(100,(S.prog[k]||0)/statNeed(S.stats[k])*100),S.stats[k],S.free>0?Tx("<button class=\"btn sm\" data-act=\"stat\" data-id=\"{0}\" aria-label=\"{1} erhöhen\">+</button>",k,l):'<span></span>',HINT[k],S.stats[k],S.prog[k]||0,statNeed(S.stats[k]),Math.round((S.sx&&S.sx[k])||0))).join('');
+  const st=STATS.map(([k,l])=>Tx("<div class=\"stat\"><span class=\"nm\">{0}<span>{1}</span></span><div class=\"bar\"><i style=\"width:{2}%\"></i></div><span class=\"num v\">{3}</span>{4}</div><div class=\"qp\" style=\"margin:-4px 0 4px;font-size:12px\">{5}</div>",gico('stat-'+k),l,Math.min(100,(S.prog[k]||0)/statNeed(S.stats[k])*100),S.stats[k],S.free>0?Tx("<button class=\"btn sm\" data-act=\"stat\" data-id=\"{0}\" aria-label=\"{1} erhöhen\">+</button>",k,l):'<span></span>',HINT[k],S.stats[k],S.prog[k]||0,statNeed(S.stats[k]),Math.round((S.sx&&S.sx[k])||0))).join('');
   const r=rankOf(S.level),p=pStats(),pf=getProfile();
   const sk=SKILLS.map(k=>'<div class="skill '+(S.level>=k.lv?'':'lock')+'"><span class="nm">'+gico('skill-'+k.id)+'<span>'+esc(k.name)+'</span></span><span class="qp">'+(S.level>=k.lv?skMp(k)+' MP':Tx("ab LV {0}",k.lv))+'</span><span class="dim" style="flex-basis:100%;font-size:13px">'+esc(k.desc)+'</span></div>').join('');
-  return stSplit(Tx("<section class=\"win hall\" style=\"--sbg:url(img/ui-status.webp)\"><div class=\"sub\"><div><div class=\"lbl\">Status-Fenster</div><h2>{0}</h2></div>{1}</div><div class=\"char\">{2}<div class=\"info\">{3}{4}<div class=\"acts\"><button class=\"btn sm\" data-act=\"photo\">{5}</button>{6}</div></div></div></section>{7}<section id=\"stat-pts\" class=\"win\"><div class=\"sub\"><div class=\"lbl\">Werte{8}</div></div>{9}<div class=\"kv\" style=\"margin:12px 0\"><div><span class=\"lbl\">Rang</span><span class=\"num\">{10}</span></div><div><span class=\"lbl\">Level</span><span class=\"num\">{11}</span></div><div><span class=\"lbl\">Lebenspunkte</span><span class=\"num\">{12}</span></div><div><span class=\"lbl\">Mana</span><span class=\"num\">{13}</span></div><div><span class=\"lbl\">Angriff</span><span class=\"num\">{14}</span></div><div><span class=\"lbl\">Verteidigung</span><span class=\"num\">{15}</span></div></div>{16}<p class=\"dim\" style=\"margin:8px 0 0;font-size:13px\">Jede Fähigkeit hat ihren eigenen Balken und wächst nur durch Quests, die sie stärken. Insgesamt erarbeitet: <b>{17} XP</b>. Alle zwei Level steigen zusätzlich alle Werte um 1.</p></section>\u0001{18}{19}\u0002{20}{21}\u0003\u0004<section class=\"win vio\"><div class=\"sub\"><div class=\"lbl\" style=\"color:var(--violet)\">Fähigkeiten</div></div>{22}{23}</section>\u0005{24}<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Daten</div><h2>Datenschutz und Konto</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:10px\">Deine Körperdaten bleiben nur auf diesem Gerät. Dein Charakter und dein Arena-Profil liegen auf dem Server, wenn du online spielst. Name und Profilbild sehen andere Spieler, nimm am besten einen Spitznamen. Step Up: SOLO ist ein Spiel und keine medizinische Beratung. Alle Werte sind grobe Richtwerte. Bei Vorerkrankungen, Beschwerden oder Unsicherheit sprich vor dem Training mit einer Ärztin oder einem Arzt. Trainiere im Rahmen deiner Möglichkeiten und höre bei Schmerzen auf.</p><div class=\"acts\" style=\"flex-wrap:wrap\"><a class=\"btn ghost\" href=\"datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutz</a><a class=\"btn ghost\" href=\"impressum.html\" target=\"_blank\" rel=\"noopener\">Impressum</a><a class=\"btn ghost\" href=\"agb.html\" target=\"_blank\" rel=\"noopener\">Nutzungsbedingungen</a></div><div class=\"acts\" style=\"margin-top:10px\"><button class=\"btn bad\" data-act=\"acc-del\">Konto und alle Daten löschen</button></div></section><section class=\"win\"><div class=\"sub\"><div class=\"lbl\">Einstellungen</div></div><div class=\"grid\"><label class=\"f\">Name<input type=\"text\" id=\"setName\" maxlength=\"30\" value=\"{25}\"></label><div class=\"f wide dim\" style=\"font-size:13px\">Strafen legt das System fest. Sie wechseln und werden mit deinem Level härter.</div><div class=\"f wide\"><span>Sprache / Language</span><div class=\"pick\"><button type=\"button\" data-act=\"lang\" data-id=\"de\">Deutsch</button><button type=\"button\" data-act=\"lang\" data-id=\"en\">English</button></div></div><div class=\"f wide\"><span>Tagesquests</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"auto-ask\" style=\"width:20px;height:20px\"{28}><span class=\"nm dim\" style=\"font-weight:400\">Quests vom System: abwechslungsreich nach Fragebogen, ohne eigene Quests</span></label></div><div class=\"f wide\"><span>Kampf-Effekte</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"vib\" style=\"width:20px;height:20px\"{29}><span class=\"nm dim\" style=\"font-weight:400\">Vibration bei Treffern</span></label><label class=\"item\" style=\"cursor:pointer\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"snd\" style=\"width:20px;height:20px\"{30}><span class=\"nm dim\" style=\"font-weight:400\">Kampf-Töne</span></label></div><div class=\"f wide dim\" style=\"font-size:13px\">Spitzname und Beschreibung erstellt das System aus deinem Foto und deinem Level. Rahmen und Farbe richten sich nach deinem Rang.</div></div><div class=\"acts\" style=\"margin-top:12px\"><button class=\"btn ok\" data-act=\"settings\">Speichern</button><span class=\"sp\"></span><button class=\"btn {31} sm\" data-act=\"reset\">{32}</button></div><p class=\"dim\" style=\"font-size:12px;margin-top:10px\">Step Up: SOLO {33}</p></section>",esc(S.name),S.free>0?Tx("<span class=\"lbl\" style=\"color:var(--warn)\">Freie Punkte: {0}</span>",S.free):'',avatarHtml('big',S.avatar,r,S.name,S.aura),pf?'<div class="num cname" style="font-size:22px">'+clsIco(pf.klasse)+'<span>'+esc(pf.klasse)+'</span></div>'+(pf.spitzname?'<div class="lbl">„'+esc(pf.spitzname)+'“</div>':'')+'<div class="lore">'+esc(pf.lore)+'</div>':'<div class="dim">'+(S.avatar?Tx("Noch kein Profil."):Tx("Lade ein Foto hoch, damit das System deinen Charakter erstellt."))+'</div>',aiMsg?'<div class="think">'+esc(aiMsg)+'</div>':'',S.avatar?Tx("Foto ändern"):Tx("Foto wählen"),S.avatar&&samp&&sampImg?Tx("<button class=\"btn vio sm\" data-act=\"profile\">Profil neu erzeugen</button>"):'',rankSection(),helpBtn('skill'),radar(),r,S.level,p.hp,p.mp,Math.round(p.atk),Math.round(p.def),st,Math.round(skillSum()),recSection(),achSection(),bodySection(),profSection(),'',skNote(),online?(acct.guest
+  return stSplit(Tx("<section class=\"win hall\" style=\"--sbg:url(img/ui-status.webp)\"><div class=\"sub\"><div><div class=\"lbl\">Status-Fenster</div><h2>{0}</h2></div>{1}</div><div class=\"char\">{2}<div class=\"info\">{3}{4}<div class=\"acts\"><button class=\"btn sm\" data-act=\"photo\">{5}</button>{6}</div></div></div></section>{7}<section id=\"stat-pts\" class=\"win\"><div class=\"sub\"><div class=\"lbl\">Werte{8}</div></div>{9}<div class=\"kv\" style=\"margin:12px 0\"><div><span class=\"lbl\">Rang</span><span class=\"num\">{10}</span></div><div><span class=\"lbl\">Level</span><span class=\"num\">{11}</span></div><div><span class=\"lbl\">Leben im Kampf</span><span class=\"num\">{12}</span></div><div><span class=\"lbl\">Energie</span><span class=\"num\">{13}</span></div><div><span class=\"lbl\">Handkarten</span><span class=\"num\">{14}</span></div><div><span class=\"lbl\">Ausweichen</span><span class=\"num\">{15}</span></div></div>{16}</section>\u0001{18}{19}\u0002{20}{21}\u0003\u0004<section class=\"win vio\"><div class=\"sub\"><div class=\"lbl\" style=\"color:var(--violet)\">Fähigkeiten</div></div>{22}{23}</section>\u0005{24}<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Daten</div><h2>Datenschutz und Konto</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:10px\">Deine Körperdaten bleiben nur auf diesem Gerät. Dein Charakter und dein Arena-Profil liegen auf dem Server, wenn du online spielst. Name und Profilbild sehen andere Spieler, nimm am besten einen Spitznamen. Step Up: SOLO ist ein Spiel und keine medizinische Beratung. Alle Werte sind grobe Richtwerte. Bei Vorerkrankungen, Beschwerden oder Unsicherheit sprich vor dem Training mit einer Ärztin oder einem Arzt. Trainiere im Rahmen deiner Möglichkeiten und höre bei Schmerzen auf.</p><div class=\"acts\" style=\"flex-wrap:wrap\"><a class=\"btn ghost\" href=\"datenschutz.html\" target=\"_blank\" rel=\"noopener\">Datenschutz</a><a class=\"btn ghost\" href=\"impressum.html\" target=\"_blank\" rel=\"noopener\">Impressum</a><a class=\"btn ghost\" href=\"agb.html\" target=\"_blank\" rel=\"noopener\">Nutzungsbedingungen</a></div><div class=\"acts\" style=\"margin-top:10px\"><button class=\"btn bad\" data-act=\"acc-del\">Konto und alle Daten löschen</button></div></section><section class=\"win\"><div class=\"sub\"><div class=\"lbl\">Einstellungen</div></div><div class=\"grid\"><label class=\"f\">Name<input type=\"text\" id=\"setName\" maxlength=\"30\" value=\"{25}\"></label><div class=\"f wide dim\" style=\"font-size:13px\">Strafen legt das System fest. Sie wechseln und werden mit deinem Level härter.</div><div class=\"f wide\"><span>Sprache / Language</span><div class=\"pick\"><button type=\"button\" data-act=\"lang\" data-id=\"de\">Deutsch</button><button type=\"button\" data-act=\"lang\" data-id=\"en\">English</button></div></div><div class=\"f wide\"><span>Tagesquests</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"auto-ask\" style=\"width:20px;height:20px\"{28}><span class=\"nm dim\" style=\"font-weight:400\">Quests vom System: abwechslungsreich nach Fragebogen, ohne eigene Quests</span></label></div><div class=\"f wide\"><span>Kampf-Effekte</span><label class=\"item\" style=\"cursor:pointer;border-top:0\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"vib\" style=\"width:20px;height:20px\"{29}><span class=\"nm dim\" style=\"font-weight:400\">Vibration bei Treffern</span></label><label class=\"item\" style=\"cursor:pointer\"><input type=\"checkbox\" data-act=\"fx\" data-id=\"snd\" style=\"width:20px;height:20px\"{30}><span class=\"nm dim\" style=\"font-weight:400\">Kampf-Töne</span></label></div><div class=\"f wide dim\" style=\"font-size:13px\">Spitzname und Beschreibung erstellt das System aus deinem Foto und deinem Level. Rahmen und Farbe richten sich nach deinem Rang.</div></div><div class=\"acts\" style=\"margin-top:12px\"><button class=\"btn ok\" data-act=\"settings\">Speichern</button><span class=\"sp\"></span><button class=\"btn {31} sm\" data-act=\"reset\">{32}</button></div><p class=\"dim\" style=\"font-size:12px;margin-top:10px\">Step Up: SOLO {33}</p></section>",esc(S.name),S.free>0?Tx("<span class=\"lbl\" style=\"color:var(--warn)\">Freie Punkte: {0}</span>",S.free):'',avatarHtml('big',S.avatar,r,S.name,S.aura),pf?'<div class="num cname" style="font-size:22px">'+clsIco(pf.klasse)+'<span>'+esc(pf.klasse)+'</span></div>'+(pf.spitzname?'<div class="lbl">„'+esc(pf.spitzname)+'“</div>':'')+'<div class="lore">'+esc(pf.lore)+'</div>':'<div class="dim">'+(S.avatar?Tx("Noch kein Profil."):Tx("Lade ein Foto hoch, damit das System deinen Charakter erstellt."))+'</div>',aiMsg?'<div class="think">'+esc(aiMsg)+'</div>':'',S.avatar?Tx("Foto ändern"):Tx("Foto wählen"),S.avatar&&samp&&sampImg?Tx("<button class=\"btn vio sm\" data-act=\"profile\">Profil neu erzeugen</button>"):'',rankSection(),helpBtn('skill'),radar(),r,S.level,cbPlayer().max,cbPlayer().en,cbPlayer().hand,Math.round(cbPlayer().dodge*100)+' %',st,Math.round(skillSum()),recSection(),achSection(),bodySection(),profSection(),'',skNote(),online?(acct.guest
      ?Tx("<section class=\"win gold\"><div class=\"sub\"><div><div class=\"lbl\" style=\"color:var(--warn)\">Konto</div><h2>Charakter sichern</h2></div></div><p class=\"dim\" style=\"margin-bottom:10px\">Du spielst als Gast. Ohne Konto ist dein Charakter weg, wenn du den Browser wechselst oder die Browserdaten löschst. Mit E-Mail und Passwort findest du ihn überall wieder.</p><div class=\"grid\"><label class=\"f\">E-Mail<input type=\"text\" id=\"accMail\" autocomplete=\"email\" inputmode=\"email\" autocapitalize=\"off\"></label><label class=\"f\">Passwort<input type=\"password\" id=\"accPw\" autocomplete=\"new-password\"></label></div><div class=\"acts\" style=\"margin-top:12px\"><button class=\"btn ok\" data-act=\"acc-upgrade\">Konto anlegen</button></div></section>")
      :Tx("<section class=\"win\"><div class=\"sub\"><div><div class=\"lbl\">Konto</div><h2>Angemeldet</h2></div></div><p class=\"dim\" style=\"margin-bottom:10px;overflow-wrap:anywhere\">{0}</p><div class=\"acts\"><button class=\"btn ghost\" data-act=\"pw-change\">Passwort ändern</button><button class=\"btn ghost\" data-act=\"acc-out\">Abmelden</button></div></section>",esc(acct.email))):accOff(),esc(S.name),CLASSES.map(c=>'<button type="button" class="cl '+(pf.klasse===c[0]?'on':'')+'"'+(c[1]>S.level?' disabled':'')+' data-act="setcls" data-id="'+c[0]+'">'+clsIco(c[0])+'<span>'+c[0]+'</span>'+(c[1]>1?'<small>'+(c[1]>S.level?Tx("ab LV {0}",c[1]):Tx("freigeschaltet"))+'</small>':'')+'</button>').join(''),clsInfo(pf.klasse),S.auto?' checked':'',S.fx&&S.fx.vib===false?'':' checked',S.fx&&S.fx.snd===true?' checked':'',penArmed?'bad':'ghost',penArmed?Tx("Alles löschen. Sicher?"):Tx("Neu beginnen"),APP_V));
 }
@@ -8590,7 +8638,7 @@ function viewArena(){
   }else{
     h+=Tx("<section class=\"win\"><div class=\"empty\">Die Online-Arena ist nicht verbunden. Prüfe deine Internetverbindung oder nutze den Spieler-Code weiter unten.{0}</div></section>",onlineErr?Tx("<p class=\"dim\" style=\"font-size:13px;margin-top:8px;overflow-wrap:anywhere\">Technische Meldung: {0}</p>",esc(onlineErr)):'');
   }
-  h+=Tx("<section class=\"win vio\"><div class=\"sub\"><div><div class=\"lbl\" style=\"color:var(--violet)\">Ohne Freigabe</div><h2>Spieler-Code</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:8px\">Schick deinen Code per Nachricht und füge den Code deines Freundes ein. Beide sehen dasselbe Ergebnis, solange die Werte gleich bleiben.</p><label class=\"f\">Dein Code<textarea id=\"myCode\" readonly rows=\"3\">{0}</textarea></label><div class=\"acts\" style=\"margin:8px 0 14px\"><button class=\"btn sm\" data-act=\"copycode\">Kopieren</button></div><label class=\"f\">Code deines Freundes<textarea id=\"friendCode\" rows=\"3\" placeholder=\"HUNTER1:...\"></textarea></label><div class=\"acts\" style=\"margin-top:8px\"><button class=\"btn bad\" data-act=\"duelcode\">Duell</button></div></section>",esc(encodeCode(me)));
+  h+=Tx("<section class=\"win vio\"><div class=\"sub\"><div><div class=\"lbl\" style=\"color:var(--violet)\">Ohne Freigabe</div><h2>Spieler-Code</h2></div></div><p class=\"dim\" style=\"font-size:13px;margin-bottom:8px\">Schick deinen Code per Nachricht und füge den Code deines Freundes ein. Beide sehen dasselbe Ergebnis, solange die Werte gleich bleiben.</p><label class=\"f\">Dein Code<textarea id=\"myCode\" readonly rows=\"1\">{0}</textarea></label><div class=\"acts\" style=\"margin:8px 0 14px\"><button class=\"btn sm\" data-act=\"copycode\">Kopieren</button></div><label class=\"f\">Code deines Freundes<textarea id=\"friendCode\" rows=\"3\" placeholder=\"HUNTER1:...\"></textarea></label><div class=\"acts\" style=\"margin-top:8px\"><button class=\"btn bad\" data-act=\"duelcode\">Duell</button></div></section>",esc(encodeCode(me)));
   h+=blockedSec();
   return h;
 }
@@ -8773,6 +8821,7 @@ document.addEventListener('click',e=>{
     case 'fig-open':figOpen();return;
     case 'fig-set':figSet(id);return;
     case 'cb-play':cbPlay(id);return;
+    case 'cb-pot':{const R=S.cb;if(!R||R.st!=='fight'||cbAnim||(S.potions||0)<1)return;const mx=cbPlayer().max;if(R.hp>=mx)return;const h=Math.round(mx*.4);R.hp=Math.min(mx,R.hp+h);S.potions--;save();cbRender();cbFx('heal','+'+h,'pl');vib(14);return}
     case 'cb-end':cbEnd();return;
     case 'cb-pick':cbPick(Number(id));return;
     case 'cb-close':cbClose();return;
@@ -9098,6 +9147,7 @@ document.addEventListener('click',e=>{
       return}
     case 'pb-lib':{libOpen=!libOpen;const go=b.closest('.ptb');if(go)libOpen=true;render();if(go)setTimeout(()=>{const el=document.getElementById('pllib');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},30);return}
     case 'tp-setgo':{tpSetOpen=true;tpd=null;render();setTimeout(()=>{const el=document.getElementById('pllib');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},30);return}
+    case 'kd':kOpen=kOpen===id?'':id;render();return;
     case 'dt-more':dtOpen=!dtOpen;render();return;
     case 'dl-save-open':dlSaveOpen();return;
     case 'rn-open':rnOpen(id==='day'?'day':b.dataset.k||id,b.dataset.k?id:'');return;
@@ -9404,7 +9454,7 @@ if(S.started&&S.sys.st==='none'){S.sys={day:dayKey(),q:genSys(),st:'open'}}
 if(S.started){wkRoll();rollover();syncTraining();ensureLive();save()}
 if(S.started&&S.seenV!==APP_V&&!navigator.webdriver){
   S.seenV=APP_V;save();
-  modal({title:Tx("Neu in {0}",APP_V),btn:Tx("Los geht’s"),body:Tx("<ul style=\"text-align:left;padding-left:18px;margin:6px 0;font-size:15px;line-height:1.5\"><li><b>Neu in v73:</b> Drei neue Kampffiguren: Faustkämpfer, Klingentänzerin und Lichtritter.</li><li><b>Neu in v72:</b> Premium zeigt beide Stufen, auch Premium + KI-Trainer. Karten im Deck lassen sich groß ansehen und leicht drehen. Die Trainingsseite ist kürzer und aufgeräumter. Nordwächter und Sternweberin sind vorerst raus.</li><li><b>Neu in v71:</b> Fähigkeiten sind jetzt Karten im Dungeon, neue Karten wie Langfinger, Wirbelklinge und Kampfschrei, Trainings-Rhythmus fortlaufend (z. B. 2 Tage an, 1 Pause), Ziele direkt aus Vorlagen anlegen, Kampffiguren mit besser sitzenden Waffen und Armen.</li><li><b>Dungeon mit Karten:</b> Der Kartenkampf ersetzt den alten Dungeon. Wähle Rang und Schwierigkeit (Normal, Schwer, Albtraum), stelle dein eigenes Deck zusammen und behalte für jeden Endboss eine Karte. Karten tippst du an, um sie gross anzusehen, gespielt wird mit „Spielen“ oder nach oben wischen.</li><li><b>Neu gestaltet:</b> Ziele mit Fortschrittsring, Zieldatum und Kurve, ein klarerer Kalender und ein neuer Monatsrückblick. Rang S braucht jetzt auch bei vollem Einsatz etwa ein Jahr, pro Tag gibt es ein Erfahrungslimit. Training an 7 Tagen ist möglich.</li><li><b>Eigene Kampffigur:</b> Im Kartenkampf kämpft jetzt eine bewegte Figur. Wähle eine von 6 Figuren und eine Farbe. Neue Farben schaltest du mit höherem Rang frei.</li><li><b>Beschwörungen:</b> Seltene Gefährten ab Diamant werden im Kartenkampf beschworen, bleiben auf dem Feld und kämpfen jede Runde mit. Alle anderen Gefährten erscheinen kurz bei ihrem Angriff.</li><li><b>Kartenkampf (Test):</b> Im Dungeon gibt es jetzt einen Kampf mit Karten: 3 Gegner und ein Boss. Deine Gefährten im Team werden zu Karten. Probier es aus und sag uns, wie es sich anfühlt.</li><li><b>Ohne Klassen:</b> Krieger, Magier und Co. sind weg. Deinen Stil bestimmen Trainer, Rang und Werte. Im Dungeon hat jeder den Spezialangriff Kraftstoß. Im Monatsrückblick stehen jetzt auch deine Rekorde.</li><li><b>Monatsrückblick als PDF:</b> Trainings, Steigerungen, Werte und Rang auf einer A4-Seite. Teilen per Mail oder in Dateien sichern. Dein Trainer meldet sich, wenn er fertig ist, und fragt jetzt auch nach.</li><li><b>KI-Trainer (Test):</b> Unten rechts öffnest du den Chat mit deinem Trainer. Er schlägt dir Quests und Pläne vor, erinnert dich an deine Trainingstage und feiert neue Rekorde. Noch im Testmodus, gratis.</li><li><b>Neuer Fragebogen:</b> Eine Frage pro Bildschirm, mit Drehrad für Größe und Gewicht, Trainingstagen, Erinnerung und Trainer-Wahl. Den 7-Tage-Test startest du jetzt selbst.</li><li><b>Schnellerer Aufstieg:</b> Wer jeden Tag durchzieht, erreicht Rang S in etwa einem Jahr. Dein Level bleibt, du steigst ab jetzt schneller.</li><li><b>Heute aufgeräumt:</b> Quests sind kompakte Zeilen. Ein Tipp auf die Zeile zeigt Menge, Timer, Ändern und Löschen. Erledigte Quests klappen zusammen.</li><li><b>Freunde:</b> Der Tab Arena heißt jetzt Freunde.</li><li><b>Neue Spieler:</b> Dungeon, Gefährten und Freunde öffnen sich mit dem Level, jeweils mit kurzer Erklärung. Was du schon hast, bleibt offen.</li></ul>")});
+  modal({title:Tx("Neu in {0}",APP_V),btn:Tx("Los geht’s"),body:Tx("<ul style=\"text-align:left;padding-left:18px;margin:6px 0;font-size:15px;line-height:1.5\"><li><b>Neu in v74:</b> Kampf schon ab Level 2, kürzerer Start mit Rundgang pro Bereich, Tränke im Kartenkampf nutzbar, Dungeon etwas fairer, schnellerer Aufstieg (Rang S nach etwa einem Jahr), aufgeräumtes Konto und viele kleine Korrekturen.</li><li><b>Neu in v73:</b> Drei neue Kampffiguren: Faustkämpfer, Klingentänzerin und Lichtritter.</li><li><b>Neu in v72:</b> Premium zeigt beide Stufen, auch Premium + KI-Trainer. Karten im Deck lassen sich groß ansehen und leicht drehen. Die Trainingsseite ist kürzer und aufgeräumter. Nordwächter und Sternweberin sind vorerst raus.</li><li><b>Neu in v71:</b> Fähigkeiten sind jetzt Karten im Dungeon, neue Karten wie Langfinger, Wirbelklinge und Kampfschrei, Trainings-Rhythmus fortlaufend (z. B. 2 Tage an, 1 Pause), Ziele direkt aus Vorlagen anlegen, Kampffiguren mit besser sitzenden Waffen und Armen.</li><li><b>Dungeon mit Karten:</b> Der Kartenkampf ersetzt den alten Dungeon. Wähle Rang und Schwierigkeit (Normal, Schwer, Albtraum), stelle dein eigenes Deck zusammen und behalte für jeden Endboss eine Karte. Karten tippst du an, um sie gross anzusehen, gespielt wird mit „Spielen“ oder nach oben wischen.</li><li><b>Neu gestaltet:</b> Ziele mit Fortschrittsring, Zieldatum und Kurve, ein klarerer Kalender und ein neuer Monatsrückblick. Rang S braucht jetzt auch bei vollem Einsatz etwa ein Jahr, pro Tag gibt es ein Erfahrungslimit. Training an 7 Tagen ist möglich.</li><li><b>Eigene Kampffigur:</b> Im Kartenkampf kämpft jetzt eine bewegte Figur. Wähle eine von 6 Figuren und eine Farbe. Neue Farben schaltest du mit höherem Rang frei.</li><li><b>Beschwörungen:</b> Seltene Gefährten ab Diamant werden im Kartenkampf beschworen, bleiben auf dem Feld und kämpfen jede Runde mit. Alle anderen Gefährten erscheinen kurz bei ihrem Angriff.</li><li><b>Kartenkampf (Test):</b> Im Dungeon gibt es jetzt einen Kampf mit Karten: 3 Gegner und ein Boss. Deine Gefährten im Team werden zu Karten. Probier es aus und sag uns, wie es sich anfühlt.</li><li><b>Ohne Klassen:</b> Krieger, Magier und Co. sind weg. Deinen Stil bestimmen Trainer, Rang und Werte. Im Dungeon hat jeder den Spezialangriff Kraftstoß. Im Monatsrückblick stehen jetzt auch deine Rekorde.</li><li><b>Monatsrückblick als PDF:</b> Trainings, Steigerungen, Werte und Rang auf einer A4-Seite. Teilen per Mail oder in Dateien sichern. Dein Trainer meldet sich, wenn er fertig ist, und fragt jetzt auch nach.</li><li><b>KI-Trainer (Test):</b> Unten rechts öffnest du den Chat mit deinem Trainer. Er schlägt dir Quests und Pläne vor, erinnert dich an deine Trainingstage und feiert neue Rekorde. Noch im Testmodus, gratis.</li><li><b>Neuer Fragebogen:</b> Eine Frage pro Bildschirm, mit Drehrad für Größe und Gewicht, Trainingstagen, Erinnerung und Trainer-Wahl. Den 7-Tage-Test startest du jetzt selbst.</li><li><b>Schnellerer Aufstieg:</b> Wer jeden Tag durchzieht, erreicht Rang S in etwa einem Jahr. Dein Level bleibt, du steigst ab jetzt schneller.</li><li><b>Heute aufgeräumt:</b> Quests sind kompakte Zeilen. Ein Tipp auf die Zeile zeigt Menge, Timer, Ändern und Löschen. Erledigte Quests klappen zusammen.</li><li><b>Freunde:</b> Der Tab Arena heißt jetzt Freunde.</li><li><b>Neue Spieler:</b> Dungeon, Gefährten und Freunde öffnen sich mit dem Level, jeweils mit kurzer Erklärung. Was du schon hast, bleibt offen.</li></ul>")});
 }
 if(S.started&&!S.terms&&!navigator.webdriver&&!window.__noTermsAsk){
   modal({title:Tx("Nutzungsbedingungen"),nobtn:true,body:Tx("<p>Wir haben Nutzungsbedingungen ergänzt. Sie regeln unter anderem Verhalten in der Arena, Premium und Haftung. Bitte lies sie und stimme zu, um weiterzuspielen.</p><p style=\"margin:10px 0\"><a href=\"{0}\" target=\"_blank\" rel=\"noopener\">Nutzungsbedingungen lesen</a></p><div class=\"btnrow\"><button class=\"btn ok\" data-act=\"terms-ok\">Akzeptieren</button></div>",termsHref())});
